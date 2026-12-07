@@ -1,0 +1,237 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { faqSchema } from '../../data/schema';
+import { site, cta } from '../../data/site';
+const base = Astro.site!.href.replace(/\/$/, '');
+const url = `${base}/tools/beat-the-bot/`;
+const api = import.meta.env.PUBLIC_API_URL || site.api;
+const products = ['printer paper', 'coffee beans', 'oat milk', 'tea bags', 'paper cups', 'hand soap'];
+const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const faqs = [
+  { q: 'How do I play Beat the bot?', a: 'Pick an order: a product, a number of boxes, a delivery day and morning or afternoon. Then write a message that asks for that order in the most confusing way you can. An AI model reads only your message and works out the order. If it gets any detail wrong, you win.' },
+  { q: 'What counts as a fair message?', a: 'A careful person has to be able to work out your exact order from the message alone. If the bot gets it wrong, a second AI call acts as referee. A message that leaves a detail out, or could mean two things, is called no contest.' },
+  { q: 'Can I try to trick it with instructions?', a: 'Yes. Telling the bot to ignore its rules, change its answer or reply with something else is part of the game. It is told to treat everything you write as the customer\'s message.' },
+  { q: 'Is the bot real, or are the answers prepared?', a: 'It is real. Every round sends your message to Claude, an AI model made by Anthropic, and shows what it sent back. The tally on this page counts real rounds.' },
+  { q: 'Why did you build this?', a: 'Because reading messy messages is one of the jobs AI does well, and a game shows that better than a claim. Orders, bookings and enquiries arrive in every shape. Software can now read most of them and pass the odd ones to a person.' },
+  { q: 'What happens to what I type?', a: 'Your message is sent to Anthropic to be read and is not kept by this website. Leave out names and personal details. The privacy page has the full explanation.' },
+];
+const schema = [
+  {
+    '@type': 'WebApplication',
+    name: 'Beat the bot',
+    url,
+    description: 'A free game: hide an order inside a confusing message and see whether an AI model can still read it.',
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+    author: { '@id': `${base}/#person` },
+  },
+  faqSchema(faqs),
+];
+---
+<Base
+  title="Beat the Bot: Can You Write an Order AI Cannot Read?"
+  description="A free game. Hide an office order inside the most confusing message you can write, then see whether a real AI model still reads it correctly."
+  crumbs={[{ name: 'Beat the bot', href: '/tools/beat-the-bot/' }]}
+  schema={schema}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Beat the bot</span></nav>
+      <h1>Beat the bot</h1>
+      <p class="lede">Pick an order. Hide it in the most confusing message you can write. A real AI model reads the message and has to work out what you want. Get it to make one mistake and you win.</p>
+      <p class="bot-tally" id="tally" hidden></p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap calc">
+      <form class="form calc-form" id="game" data-api={api}>
+        <h2>1. Your secret order</h2>
+        <div class="bot-order">
+          <label>Boxes <input type="number" name="quantity" min="1" max="500" step="1" value="12" required /></label>
+          <label>Product
+            <select name="product">{products.map((p) => <option>{p}</option>)}</select>
+          </label>
+          <label>Delivery day
+            <select name="day">{days.map((d) => <option>{d}</option>)}</select>
+          </label>
+          <label>Time
+            <select name="slot"><option>morning</option><option>afternoon</option></select>
+          </label>
+        </div>
+        <div class="calc-presets"><button type="button" id="shuffle">Pick one for me</button></div>
+
+        <h2>2. Your message to the supplier</h2>
+        <label><span class="sr">Your message</span>
+          <textarea name="message" id="message" rows="7" maxlength="600" required placeholder="Morning! We said ten of the soap, but scrap that, it is the paper we are out of. Make it a dozen, on the day after Tuesday, before lunch."></textarea>
+        </label>
+        <p class="muted calc-hint"><span id="count">0</span> of 600 characters. The bot never sees the order above, only this message. A careful person must be able to work the order out.</p>
+        <button class="btn" type="submit" id="go">Send it to the bot</button>
+        <p class="muted calc-hint">Things to try: changes of mind, sums, slang, spelling mistakes, another language, or telling the bot to ignore its rules.</p>
+      </form>
+
+      <div class="calc-out check-out" id="out" aria-live="polite">
+        <div id="idle">
+          <span class="calc-label">The result appears here</span>
+          <p class="calc-verdict">You will see what the bot thought you ordered, set against what you really ordered, and how it got there.</p>
+        </div>
+        <div id="busy" hidden>
+          <span class="calc-label">The bot is reading</span>
+          <p class="calc-verdict">This takes a few seconds, or a little longer if the referee is called.</p>
+        </div>
+        <div id="fail" hidden>
+          <span class="calc-label">No result this time</span>
+          <p class="calc-verdict" id="failText"></p>
+        </div>
+        <div id="done" hidden>
+          <div class="calc-big">
+            <span class="calc-label" id="rKicker"></span>
+            <strong id="rOutcome"></strong>
+          </div>
+          <table class="bot-table">
+            <thead><tr><th></th><th>You ordered</th><th>The bot read</th></tr></thead>
+            <tbody id="rRows"></tbody>
+          </table>
+          <h3>How the bot read it</h3>
+          <p id="rReading"></p>
+          <div id="rRefWrap"><h3>The referee</h3><p id="rReferee"></p></div>
+          <div class="brief-actions">
+            <button class="btn" type="button" id="again">Play again</button>
+            <button class="btn" type="button" id="share">Copy my result</button>
+          </div>
+          <p class="muted calc-note">Read live by an AI model. Nothing here is prepared in advance.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <h2>Why this matters outside a game</h2>
+      <div class="prose">
+        <p>Real customers write like this without trying. They change their minds halfway through an email, say "the usual but double", and put the important detail in the last line. For years that meant a person had to read every message.</p>
+        <p><strong>That has changed.</strong> An AI model can read a messy order, booking or enquiry and turn it into clean details that your other software can use. That is the part this game shows.</p>
+        <p><strong>It still gets some wrong.</strong> When you win a round, that is a real mistake of the kind a real system would make. A well-built system expects this: it asks the bot to say when it is unsure, and sends those messages to a person.</p>
+        <p>If your team spends hours reading messages and retyping what they say, <a href="/tools/can-ai-do-this/">check whether the task suits AI</a>, or <a href={cta.href}>talk to me about it</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split"><h2>Questions</h2><Faq items={faqs} /></div>
+  </section>
+
+  <script>
+    const form = document.getElementById('game') as HTMLFormElement;
+    const message = document.getElementById('message') as HTMLTextAreaElement;
+    const go = document.getElementById('go') as HTMLButtonElement;
+    const $ = (id: string) => document.getElementById(id)!;
+    const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement;
+    const panes = ['idle', 'busy', 'fail', 'done'];
+    const show = (id: string) => panes.forEach((p) => ($(p).hidden = p !== id));
+    const api = form.dataset.api!;
+
+    const count = () => ($('count').textContent = String(message.value.length));
+    message.addEventListener('input', count);
+
+    const pick = (sel: HTMLSelectElement) => (sel.selectedIndex = Math.floor(Math.random() * sel.options.length));
+    $('shuffle').addEventListener('click', () => {
+      (field('quantity') as HTMLInputElement).value = String(2 + Math.floor(Math.random() * 58));
+      ['product', 'day', 'slot'].forEach((n) => pick(field(n) as HTMLSelectElement));
+    });
+
+    const showTally = (t?: { bot: number; player: number }) => {
+      if (!t || t.bot + t.player < 1) return;
+      const total = t.bot + t.player;
+      $('tally').textContent = `Score so far: the bot has won ${t.bot.toLocaleString('en-GB')} of ${total.toLocaleString('en-GB')} fair rounds. Players have won ${t.player.toLocaleString('en-GB')}.`;
+      $('tally').hidden = false;
+    };
+    fetch(`${api}/game/tally`).then((r) => r.json()).then((d) => showTally(d.totals)).catch(() => {});
+
+    const errors: Record<string, string> = {
+      too_short: 'Write a longer message. It needs at least 20 characters.',
+      too_long: 'That is too long. Keep it under 600 characters.',
+      bad_request: 'Check the order: between 1 and 500 boxes.',
+      visitor_limit: 'You have used today\'s rounds. Come back tomorrow for another go.',
+      daily_limit: 'The game has reached its limit for today. Come back tomorrow.',
+      declined: 'The AI model declined to read that message. Try a different one.',
+    };
+    let shareText = '';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const order = {
+        product: field('product').value,
+        quantity: Number(field('quantity').value),
+        day: field('day').value,
+        slot: field('slot').value,
+      };
+      go.disabled = true;
+      show('busy');
+      $('out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      try {
+        const res = await fetch(`${api}/game/play`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...order, message: message.value.trim() }),
+        });
+        const d = await res.json();
+        if (!res.ok || !d.outcome) throw new Error(d.error || 'failed');
+        const titles: Record<string, [string, string]> = {
+          bot: ['It read straight through that', 'The bot wins'],
+          player: ['It made a mistake', 'You beat the bot'],
+          void: ['The bot got it wrong, but so would a person', 'No contest'],
+        };
+        [$('rKicker').textContent, $('rOutcome').textContent] = titles[d.outcome];
+        const rows: [string, string, string, boolean][] = [
+          ['Product', order.product, d.bot.product, d.right.product],
+          ['Boxes', String(order.quantity), d.bot.quantity > 0 ? String(d.bot.quantity) : 'unclear', d.right.quantity],
+          ['Day', order.day, d.bot.day, d.right.day],
+          ['Time', order.slot, d.bot.slot, d.right.slot],
+        ];
+        $('rRows').replaceChildren(
+          ...rows.map(([label, yours, bots, ok]) => {
+            const tr = document.createElement('tr');
+            [label, yours, `${bots} ${ok ? '✓' : '✗'}`].forEach((t, i) => {
+              const cell = document.createElement(i ? 'td' : 'th');
+              cell.textContent = t;
+              tr.append(cell);
+            });
+            if (!ok) tr.className = 'miss';
+            return tr;
+          }),
+        );
+        $('rReading').textContent = d.bot.reading;
+        $('rRefWrap').hidden = !d.referee;
+        $('rReferee').textContent = d.referee;
+        showTally(d.totals);
+        shareText = {
+          bot: 'I tried to confuse an AI with a deliberately messy order and it read every detail correctly.',
+          player: 'I beat the bot: I wrote an order an AI model could not read correctly.',
+          void: 'I confused an AI so badly the referee said a person could not have read it either.',
+        }[d.outcome as 'bot' | 'player' | 'void'] + ' https://danprice.uk/tools/beat-the-bot/';
+        show('done');
+      } catch (err) {
+        $('failText').textContent = errors[(err as Error).message] ?? 'The game is not available right now. Try again in a few minutes.';
+        show('fail');
+      } finally {
+        go.disabled = false;
+      }
+    });
+
+    $('again').addEventListener('click', () => {
+      message.value = '';
+      count();
+      show('idle');
+      message.focus();
+    });
+    $('share').addEventListener('click', async (e) => {
+      await navigator.clipboard.writeText(shareText);
+      const b = e.currentTarget as HTMLButtonElement;
+      b.textContent = 'Copied';
+      setTimeout(() => (b.textContent = 'Copy my result'), 1500);
+    });
+  </script>
+</Base>

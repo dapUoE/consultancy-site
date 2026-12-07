@@ -367,3 +367,15 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .check-out [hidden] { display: none; }
 .check-examples button { text-align: left; }
 #go[disabled] { opacity: 0.5; cursor: progress; }
+
+/* beat the bot */
+.bot-tally { font-weight: 700; margin-top: 1.2rem; }
+.bot-order { display: grid; grid-template-columns: 6.5rem 1fr; gap: 1rem; }
+.bot-table { width: 100%; border-collapse: collapse; margin: 1.4rem 0 0; font-variant-numeric: tabular-nums; }
+.bot-table th, .bot-table td { text-align: left; padding: 0.7rem 0.6rem 0.7rem 0; border-bottom: 1px solid rgb(255 255 255 / 0.3); vertical-align: top; }
+.bot-table thead th { font-weight: 500; opacity: 0.9; font-size: 0.95rem; }
+.bot-table td:last-child { font-weight: 700; }
+.bot-table tr.miss td:last-child { background: #fff; color: var(--ink); padding-left: 0.5rem; }
+.check-out #rReading, .check-out #rReferee { margin: 0; }
+.check-out button.btn { background: #fff; color: var(--ink); border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

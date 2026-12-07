@@ -11,6 +11,9 @@ MODEL = "claude-opus-5-5"
 # Hard limits so a busy day cannot run up a bill.
 DAILY_LIMIT = "150"
 PER_VISITOR_DAILY_LIMIT = "8"
+# Beat the bot: rounds a day. A round the bot loses makes two AI calls.
+GAME_DAILY_LIMIT = "300"
+GAME_PER_VISITOR_DAILY_LIMIT = "15"
 ALLOWED_ORIGINS = "https://danprice.uk,http://localhost:4388"
 
 # Counter store for the limits above. Create once with:
