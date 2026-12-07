@@ -166,6 +166,9 @@ const schema = [
         run();
       }),
     );
+    // The task checker links here with its estimate, as ?share=60.
+    const preset = Number(new URLSearchParams(location.search).get('share'));
+    if (preset >= 10 && preset <= 100) (form.elements.namedItem('share') as HTMLInputElement).value = String(Math.round(preset / 5) * 5);
     form.addEventListener('input', run);
     run();
   </script>

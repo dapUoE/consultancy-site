@@ -1,0 +1,24 @@
+name = "consultancy-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# Served at api.danprice.uk (the domain is already on this Cloudflare account).
+routes = [{ pattern = "api.danprice.uk", custom_domain = true }]
+
+[vars]
+# Model used by the task checker. Change here and redeploy.
+MODEL = "claude-opus-5-5"
+# Hard limits so a busy day cannot run up a bill.
+DAILY_LIMIT = "150"
+PER_VISITOR_DAILY_LIMIT = "8"
+ALLOWED_ORIGINS = "https://danprice.uk,http://localhost:4388"
+
+# Counter store for the limits above. Create once with:
+#   npx wrangler kv namespace create LIMITS
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "LIMITS"
+id = "REPLACE_WITH_KV_ID"
+
+# The AI key is a secret, never stored in this file. Set once with:
+#   npx wrangler secret put ANTHROPIC_API_KEY

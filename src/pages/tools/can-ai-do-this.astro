@@ -1,0 +1,219 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { faqSchema } from '../../data/schema';
+import { site, cta } from '../../data/site';
+const base = Astro.site!.href.replace(/\/$/, '');
+const url = `${base}/tools/can-ai-do-this/`;
+const api = import.meta.env.PUBLIC_API_URL || site.api;
+const examples = [
+  'Reading supplier invoices that arrive by email as PDFs and typing the totals, dates and supplier names into our accounts software. About 80 a week.',
+  'Replying to customer emails asking where their order is. We look the order up in our shop system and write back.',
+  'Deciding which job applicants to invite to interview from the CVs we receive.',
+  'Writing a first draft of the weekly report for each client from the notes in our project tool.',
+];
+const faqs = [
+  { q: 'How does the task checker work?', a: 'You describe a task in your own words. The description is sent to Claude, an AI model made by Anthropic, with instructions to judge honestly how well the task suits automation. The answer comes back in a fixed layout: a verdict, what AI could do, what a person still does, and what could go wrong.' },
+  { q: 'How accurate is the answer?', a: 'Treat it as a first opinion. The model only knows what you typed, so it cannot see your documents, your software or how messy the real inputs are. Those details often change the answer, which is why the result lists questions to settle first.' },
+  { q: 'Will it tell me everything can be automated?', a: 'No. It is told to say when a task is only partly suited, when a person has to stay in charge, and when ordinary software would do the job without AI.' },
+  { q: 'What happens to what I type?', a: 'The text is sent to Anthropic to produce the answer and is not kept by this website. Leave out names and other personal details. The privacy page has the full explanation.' },
+  { q: 'Is it free?', a: 'Yes. There is a limit on checks per visitor each day so the cost of running it stays under control.' },
+  { q: 'What do I do with the result?', a: 'Use the estimate in the automation savings calculator to see what the task costs you and what automating it would be worth. If the numbers look good, send me the task and I will tell you how I would build it.' },
+];
+const schema = [
+  {
+    '@type': 'WebApplication',
+    name: 'Can AI do this task?',
+    url,
+    description: 'Free tool: describe a task and an AI model says how well it suits automation, what a person still has to do and what could go wrong.',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+    author: { '@id': `${base}/#person` },
+  },
+  faqSchema(faqs),
+];
+---
+<Base
+  title="Can AI Do This Task? Free AI Automation Checker"
+  description="Describe a task from your business and get a straight answer: how well it suits AI automation, what a person still does and what could go wrong."
+  crumbs={[{ name: 'Can AI do this task?', href: '/tools/can-ai-do-this/' }]}
+  schema={schema}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Can AI do this task?</span></nav>
+      <h1>Can AI do this task?</h1>
+      <p class="lede">Describe a task someone in your business does by hand. An AI model reads it and gives a straight answer: how well it suits automation, what a person still has to do, and what could go wrong.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap calc">
+      <form class="form calc-form" id="check" data-api={api}>
+        <label>The task
+          <textarea name="task" id="task" rows="7" maxlength="1200" required placeholder="What comes in, what the person does with it, what goes out, and roughly how often."></textarea>
+        </label>
+        <p class="muted calc-hint"><span id="count">0</span> of 1,200 characters. Leave out names and personal details.</p>
+        <button class="btn" type="submit" id="go">Check this task</button>
+        <p class="muted calc-hint">Or try an example:</p>
+        <div class="calc-presets check-examples" role="group" aria-label="Example tasks">
+          {examples.map((e, i) => <button type="button" data-example={e}>{['Invoices into accounts', 'Order status emails', 'Shortlisting CVs', 'Weekly client reports'][i]}</button>)}
+        </div>
+      </form>
+
+      <div class="calc-out check-out" id="out" aria-live="polite">
+        <div id="idle">
+          <span class="calc-label">The answer appears here</span>
+          <p class="calc-verdict">You get a verdict, an estimate of how much of the task could go, the parts a person keeps, the risks, and the questions to settle before anyone builds anything.</p>
+        </div>
+        <div id="busy" hidden>
+          <span class="calc-label">Reading your task</span>
+          <p class="calc-verdict">This usually takes a few seconds.</p>
+        </div>
+        <div id="fail" hidden>
+          <span class="calc-label">No answer this time</span>
+          <p class="calc-verdict" id="failText"></p>
+          <a class="btn" href="/contact/">Send me the task instead</a>
+        </div>
+        <div id="done" hidden>
+          <div class="calc-big">
+            <span class="calc-label" id="rLevel"></span>
+            <strong id="rVerdict"></strong>
+            <span class="calc-sub" id="rShare"></span>
+          </div>
+          <p class="calc-verdict" id="rSummary"></p>
+          <div id="rSections"></div>
+          <div class="brief-actions" id="rActions">
+            <a class="btn" id="rCalc" href="/tools/automation-savings-calculator/">Work out what it is worth</a>
+            <a class="btn" href={cta.href}>{cta.label}</a>
+          </div>
+          <p class="muted calc-note">Written by an AI model from your description alone. It is a first opinion, and the details of your real work can change it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <h2>What makes a task suit AI</h2>
+      <div class="prose">
+        <p><strong>It happens often.</strong> A task done fifty times a week pays back the cost of building something. A task done once a quarter rarely does.</p>
+        <p><strong>The inputs look alike.</strong> Invoices, booking requests and order emails vary, but within limits. The wider the variety, the more cases end up back with a person.</p>
+        <p><strong>You can tell when it is wrong.</strong> If a result can be checked against something, such as a total, a record or a rule, mistakes get caught. Where nobody can tell a good answer from a bad one, AI is a risk.</p>
+        <p><strong>A mistake is cheap to fix.</strong> A wrong draft costs a minute. A wrong payment or a wrong decision about a person costs far more, so those keep a person in charge.</p>
+        <p><strong>It may not need AI at all.</strong> Moving data between two systems that already have fixed fields is a job for ordinary software, which is cheaper and more predictable. The checker says so when that is the case. The guide to <a href="/guides/zapier-make-n8n-or-custom-code/">Zapier, Make, n8n or custom code</a> covers the options.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split"><h2>Questions</h2><Faq items={faqs} /></div>
+  </section>
+
+  <script>
+    const form = document.getElementById('check') as HTMLFormElement;
+    const task = document.getElementById('task') as HTMLTextAreaElement;
+    const go = document.getElementById('go') as HTMLButtonElement;
+    const $ = (id: string) => document.getElementById(id)!;
+    const panes = ['idle', 'busy', 'fail', 'done'];
+    const show = (id: string) => panes.forEach((p) => ($(p).hidden = p !== id));
+
+    const count = () => ($('count').textContent = String(task.value.length));
+    task.addEventListener('input', count);
+    document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((b) =>
+      b.addEventListener('click', () => {
+        task.value = b.dataset.example!;
+        count();
+        task.focus();
+      }),
+    );
+
+    const verdicts: Record<string, string> = {
+      well_suited: 'Well suited to AI',
+      partly_suited: 'Partly suited to AI',
+      not_suited: 'Not a good fit for AI',
+    };
+    const levels: Record<string, string> = {
+      assist: 'AI helps a person do it',
+      check_all: 'Software does it, a person checks every result',
+      exceptions: 'Software does it, a person handles the exceptions',
+      none: 'Best left with a person',
+    };
+    const errors: Record<string, string> = {
+      too_short: 'That is too short to judge. Say what comes in, what the person does and what goes out.',
+      too_long: 'That is too long. Keep it under 1,200 characters.',
+      visitor_limit: 'You have used today\'s checks. Come back tomorrow, or send me the task and I will answer it myself.',
+      daily_limit: 'The checker has reached its limit for today. Come back tomorrow, or send me the task and I will answer it myself.',
+      declined: 'The AI model declined to assess that description. Try describing the work in plainer terms.',
+    };
+    const fallback = 'The checker is not available right now. Send me the task and I will answer it myself.';
+
+    const section = (title: string, items: string[] | string) => {
+      const list = Array.isArray(items) ? items.filter(Boolean) : [];
+      if (Array.isArray(items) && !list.length) return;
+      if (!Array.isArray(items) && !items) return;
+      const h = document.createElement('h3');
+      h.textContent = title;
+      $('rSections').append(h);
+      if (Array.isArray(items)) {
+        const ul = document.createElement('ul');
+        list.forEach((t) => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          ul.append(li);
+        });
+        $('rSections').append(ul);
+      } else {
+        const p = document.createElement('p');
+        p.textContent = items;
+        $('rSections').append(p);
+      }
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = task.value.trim();
+      if (text.length < 15) {
+        $('failText').textContent = errors.too_short;
+        return show('fail');
+      }
+      go.disabled = true;
+      show('busy');
+      try {
+        const res = await fetch(`${form.dataset.api}/check`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ task: text }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.result) throw new Error(data.error || 'failed');
+        const r = data.result;
+        $('rSections').replaceChildren();
+        if (r.verdict === 'not_a_task') {
+          $('failText').textContent = r.summary || errors.too_short;
+          return show('fail');
+        }
+        const fits = r.verdict !== 'not_suited' && r.share_removed > 0;
+        $('rLevel').textContent = levels[r.level] ?? '';
+        $('rVerdict').textContent = verdicts[r.verdict] ?? '';
+        $('rShare').textContent = fits ? `Roughly ${r.share_removed}% of the time on this task could go` : '';
+        $('rSummary').textContent = r.summary;
+        section('What AI could do', r.ai_can_do);
+        section('What a person still does', r.person_still_does);
+        section('What could go wrong', r.risks);
+        section('How it would work', r.how_it_would_work);
+        section('Questions to settle first', r.questions_first);
+        const calc = $('rCalc') as HTMLAnchorElement;
+        calc.hidden = !fits;
+        calc.href = `/tools/automation-savings-calculator/?share=${r.share_removed}`;
+        show('done');
+      } catch (err) {
+        $('failText').textContent = errors[(err as Error).message] ?? fallback;
+        show('fail');
+      } finally {
+        go.disabled = false;
+      }
+    });
+  </script>
+</Base>

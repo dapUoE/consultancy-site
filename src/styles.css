@@ -356,3 +356,14 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 @media (max-width: 760px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* task checker */
+.check-out { position: static; }
+.check-out .calc-big strong { font-size: clamp(2rem, 4vw, 3.2rem); }
+.check-out h3 { font-size: 1.15rem; margin: 1.5rem 0 0.4rem; padding-top: 1rem; border-top: 1px solid rgb(255 255 255 / 0.3); }
+.check-out ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; }
+.check-out #rSections p { margin: 0; }
+.check-out .brief-actions { margin-top: 1.6rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.check-out [hidden] { display: none; }
+.check-examples button { text-align: left; }
+#go[disabled] { opacity: 0.5; cursor: progress; }

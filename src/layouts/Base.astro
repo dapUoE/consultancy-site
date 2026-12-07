@@ -137,6 +137,7 @@ const graph = { '@context': 'https://schema.org', '@graph': [org, person, websit
             <ul>
               <li><a href="/about/">About</a></li>
               <li><a href="/guides/">Guides</a></li>
+              <li><a href="/tools/can-ai-do-this/">Can AI do this task?</a></li>
               <li><a href="/tools/automation-savings-calculator/">Automation savings calculator</a></li>
               <li><a href="/tools/project-brief-builder/">Project brief builder</a></li>
               {industries.map((i) => <li><a href={`/industries/${i.slug}/`}>{i.footLabel ?? `AI for ${i.name.toLowerCase().replace('m&a', 'M&A')}`}</a></li>)}
