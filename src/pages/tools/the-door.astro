@@ -3,10 +3,10 @@ import Base from '../../layouts/Base.astro';
 import Faq from '../../components/Faq.astro';
 import { faqSchema } from '../../data/schema';
 import { site, cta } from '../../data/site';
+import { doorVars as vars } from '../../data/doorVars';
 const base = Astro.site!.href.replace(/\/$/, '');
 const url = `${base}/tools/the-door/`;
 const api = import.meta.env.PUBLIC_API_URL || site.api;
-const starters = ['a penguin', 'a toaster', 'the Moon', 'a coin', 'a strawberry', 'a bus'];
 const faqs = [
   { q: 'How do I play The Door?', a: 'A bouncer has one secret rule about what gets in. Send anything you like to the door and see whether it gets in. When you think you know the rule, take the clipboard: five arrivals turn up and you decide who gets in. Get all five right and you have cracked it.' },
   { q: 'How is the score worked out?', a: 'Your score is the number of things you sent to the door, plus three for every time you took the clipboard and got one wrong. Lower is better.' },
@@ -35,61 +35,60 @@ const schema = [
   crumbs={[{ name: 'The Door', href: '/tools/the-door/' }]}
   schema={schema}
 >
-  <section class="page-head">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>The Door</span></nav>
-      <h1>The Door <span id="num"></span></h1>
-      <p class="lede">The bouncer has one secret rule about what gets in. Send anything to the door. Work out the rule.</p>
+  <section class="fullstage" id="door" data-api={api} data-state="idle" data-door="0" style={vars}>
+    <div class="world" aria-hidden="true">
+      {[0, 1, 2, 3].map((i) => <img class={`bg bg${i}`} src={`/door/bg_${i}.png`} alt="" width="480" height="270" />)}
+      <div class="man"></div>
+      <canvas class="token" id="token" width="22" height="22"></canvas>
+      <div class="stamp" id="stamp"></div>
+      <div class="dots"><i></i><i></i><i></i></div>
     </div>
-  </section>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <section class="section" style="padding-top:0">
-    <div class="wrap">
-      <div class="race door" id="door" data-api={api}>
-        <div id="probe">
-          <form class="door-form" id="send">
-            <input id="thing" maxlength="40" autocomplete="off" autocapitalize="off" placeholder="a penguin" aria-label="Something to send to the door" />
-            <button class="btn" type="submit" id="knock">Send to the door</button>
-          </form>
-          <div class="calc-presets door-starters" id="starters">
-            {starters.map((s) => <button type="button" data-thing={s}>{s}</button>)}
-          </div>
-          <p class="door-line" id="line" aria-live="polite">Tap one of those, or type anything you like.</p>
-          <div class="door-lists">
-            <div><h2>Got in</h2><ul id="ins"></ul></div>
-            <div><h2>Turned away</h2><ul id="outs"></ul></div>
-          </div>
-          <div class="door-foot">
-            <span id="score">Score: 0</span>
-            <button class="btn" type="button" id="take" disabled>I know the rule: take the clipboard</button>
-            <button class="door-link" type="button" id="giveup">Give up and see the rule</button>
-          </div>
-        </div>
+    <header class="hud">
+      <a class="hud-home" href="/">danprice.uk</a>
+      <h1>The Door <span id="num"></span></h1>
+      <span class="hud-score" id="score">Score 0</span>
+    </header>
 
-        <div id="clip" hidden aria-live="polite">
-          <p class="door-step" id="clipStep"></p>
-          <p class="door-arrival" id="arrival"></p>
-          <div class="door-choice">
-            <button class="btn" type="button" id="letIn">Let in</button>
-            <button class="btn ghost" type="button" id="turnAway">Turn away</button>
-          </div>
-          <p class="muted">Get all five right to crack the door. A mistake adds 3 to your score.</p>
-        </div>
+    <p class="bubble" id="line" aria-live="polite">I have one rule about what gets in. Send me anything and work it out.</p>
 
-        <div class="calc-out check-out" id="done" hidden aria-live="polite">
-          <div class="calc-big">
-            <span class="calc-label" id="rKicker"></span>
-            <strong id="rRule"></strong>
-            <span class="calc-sub" id="rScore"></span>
-          </div>
-          <p class="calc-verdict" id="rSquares"></p>
-          <div class="brief-actions">
-            <button class="btn" type="button" id="share">Copy my result</button>
-            <a class="btn" href="/tools/beat-the-bot/">Play Beat the bot</a>
-          </div>
-          <p class="muted calc-note" id="rNote"></p>
-        </div>
+    <div class="lists">
+      <div class="list in"><h2>Got in</h2><ul id="ins"></ul></div>
+      <div class="list out"><h2>Turned away</h2><ul id="outs"></ul></div>
+    </div>
+
+    <div class="controls" id="probe">
+      <form class="send" id="send">
+        <input id="thing" maxlength="40" autocomplete="off" autocapitalize="off" placeholder="Type anything: a penguin, the Moon, your nan" aria-label="Something to send to the door" />
+        <button class="px-btn" type="submit" id="knock">Send</button>
+      </form>
+      <div class="row">
+        <button class="px-btn blue" type="button" id="take" disabled>I know the rule</button>
+        <button class="px-link" type="button" id="giveup">Give up</button>
       </div>
+    </div>
+
+    <div class="controls" id="clip" hidden>
+      <div class="pips" id="pips"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="arrival" id="arrival" aria-live="polite"></p>
+      <div class="row">
+        <button class="px-btn green" type="button" id="letIn">Let in</button>
+        <button class="px-btn red" type="button" id="turnAway">Turn away</button>
+      </div>
+      <p class="small">You have the clipboard. All five right cracks the door. A mistake adds 3 to your score.</p>
+    </div>
+
+    <div class="panel" id="done" hidden aria-live="polite">
+      <p class="small" id="rKicker"></p>
+      <p class="rule" id="rRule"></p>
+      <p id="rScore"></p>
+      <p class="squares" id="rSquares"></p>
+      <div class="row">
+        <button class="px-btn" type="button" id="share">Copy my result</button>
+        <a class="px-btn blue" href="/tools/beat-the-bot/">Play Beat the bot</a>
+      </div>
+      <p class="small" id="rNote"></p>
     </div>
   </section>
 
@@ -110,19 +109,21 @@ const schema = [
   </section>
 
   <script>
-    type Try = { thing: string; verdict: 'in' | 'out'; first: boolean };
+    type Try = { thing: string; verdict: 'in' | 'out'; first: boolean; emoji?: string };
     type State = { tries: Try[]; fails: number; solved: boolean; gaveUp: boolean; rule: string };
     const root = document.getElementById('door')!;
     const api = root.dataset.api!;
     const $ = (id: string) => document.getElementById(id)!;
     const input = $('thing') as HTMLInputElement;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, still ? 0 : ms));
     const panes = ['probe', 'clip', 'done'];
     const show = (id: string) => panes.forEach((p) => ($(p).hidden = p !== id));
     const post = (path: string, body: unknown) => fetch(`${api}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const errors: Record<string, string> = {
-      too_short: 'Send the bouncer a thing, at least two letters long.',
+      too_short: 'Send me a thing. At least two letters.',
       too_long: 'Too long. Keep it under 40 characters.',
-      visitor_limit: 'The bouncer has seen enough from you today. Come back tomorrow.',
+      visitor_limit: 'I have seen enough from you today. Come back tomorrow.',
       daily_limit: 'The door is closed for today. Come back tomorrow.',
     };
 
@@ -133,99 +134,207 @@ const schema = [
     const save = () => localStorage.setItem(`door-${day}`, JSON.stringify(state));
     const score = () => state.tries.length + state.fails * 3;
 
-    const render = () => {
-      const li = (t: Try) => {
-        const el = document.createElement('li');
-        el.textContent = t.thing;
-        if (t.first) {
-          const s = document.createElement('small');
-          s.textContent = ' first today';
-          el.append(s);
-        }
-        return el;
-      };
-      $('ins').replaceChildren(...state.tries.filter((t) => t.verdict === 'in').map(li));
-      $('outs').replaceChildren(...state.tries.filter((t) => t.verdict === 'out').map(li));
-      $('score').textContent = `Score: ${score()}`;
-      ($('take') as HTMLButtonElement).disabled = state.tries.length < 1;
-      document.querySelectorAll<HTMLButtonElement>('#starters button').forEach((b) => (b.hidden = state.tries.some((t) => t.thing === b.dataset.thing)));
+    // Any emoji becomes a pixel sprite: drawn tiny, then scaled up without smoothing.
+    const paint = (canvas: HTMLCanvasElement, emoji: string) => {
+      const ctx = canvas.getContext('2d')!;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = `${Math.round(canvas.width * 0.8)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(emoji, canvas.width / 2, canvas.height / 2 + 1);
+    };
+    const sprite = (emoji: string) => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 16;
+      paint(c, emoji);
+      return c;
     };
 
-    const finish = (solvedCount?: number) => {
+    // The scene is driven by two attributes. CSS does the rest.
+    const scene = (s: string) => (root.dataset.state = s);
+    const door = async (open: boolean) => {
+      for (const i of open ? [1, 2, 3] : [2, 1, 0]) {
+        root.dataset.door = String(i);
+        await wait(70);
+      }
+    };
+    const say = (text: string, verdict?: string) => {
+      $('line').textContent = text;
+      verdict ? ($('line').dataset.v = verdict) : delete $('line').dataset.v;
+    };
+    const stamp = (text: string, kind: string) => {
+      const el = $('stamp');
+      el.textContent = text;
+      el.dataset.kind = kind;
+      el.classList.remove('go');
+      void el.offsetWidth;
+      el.classList.add('go');
+    };
+    const walkUp = async (emoji: string) => {
+      paint($('token') as HTMLCanvasElement, emoji);
+      scene('idle');
+      void root.offsetWidth;
+      scene('walk');
+      await wait(950);
+    };
+    const letIn = async () => {
+      scene('nod');
+      await wait(300);
+      await door(true);
+      scene('enter');
+      await wait(650);
+      await door(false);
+    };
+    const throwOut = async () => {
+      scene('out');
+      await wait(1000);
+    };
+
+    const render = (fresh?: Try) => {
+      const li = (t: Try) => {
+        const el = document.createElement('li');
+        el.append(sprite(t.emoji ?? '❓'), t.thing);
+        if (t.first) {
+          const s = document.createElement('small');
+          s.textContent = '1st';
+          s.title = 'First to send this today';
+          el.append(s);
+        }
+        if (t === fresh) el.className = 'new';
+        return el;
+      };
+      $('ins').replaceChildren(...state.tries.filter((t) => t.verdict === 'in').map(li).reverse());
+      $('outs').replaceChildren(...state.tries.filter((t) => t.verdict === 'out').map(li).reverse());
+      $('score').textContent = `Score ${score()}`;
+      ($('take') as HTMLButtonElement).disabled = state.tries.length < 1;
+      root.classList.toggle('has-tries', state.tries.length > 0);
+    };
+
+    const confetti = () => {
+      if (still) return;
+      const colours = ['#ffd84a', '#1b35f5', '#fff', '#3ddc84', '#ff5a5f', '#ff3fa0'];
+      $('confetti').replaceChildren(
+        ...Array.from({ length: 90 }, (_, i) => {
+          const p = document.createElement('i');
+          p.style.setProperty('--x', `${(Math.random() * 2 - 1) * 46}vw`);
+          p.style.setProperty('--y', `${-20 - Math.random() * 55}svh`);
+          p.style.setProperty('--d', `${Math.random() * 0.3}s`);
+          p.style.background = colours[i % colours.length];
+          return p;
+        }),
+      );
+    };
+
+    const finish = async (solvedCount?: number, celebrate?: boolean) => {
       const squares = state.tries.map((t) => (t.verdict === 'in' ? '🟩' : '🟥')).join('') + '❌'.repeat(state.fails);
       $('rKicker').textContent = state.solved ? 'You cracked the door. The rule was' : 'The rule was';
       $('rRule').textContent = state.rule;
-      $('rScore').textContent = state.solved ? `Score: ${score()}. ${state.tries.length} sent to the door, ${state.fails} clipboard ${state.fails === 1 ? 'mistake' : 'mistakes'}.` : 'No score today. There is a new rule tomorrow.';
+      $('rScore').textContent = state.solved ? `Score ${score()}: ${state.tries.length} sent to the door, ${state.fails} clipboard ${state.fails === 1 ? 'mistake' : 'mistakes'}.` : 'No score today. There is a new rule tomorrow.';
       $('rSquares').textContent = squares;
       $('rNote').textContent = (solvedCount ? `${solvedCount.toLocaleString('en-GB')} ${solvedCount === 1 ? 'player has' : 'players have'} cracked today's door. ` : '') + 'Keep the rule to yourself. A new one arrives tomorrow.';
       ($('share') as HTMLElement).hidden = !state.solved;
       root.dataset.share = `The Door #${n}: cracked it with a score of ${score()}\n${squares}\nhttps://danprice.uk/tools/the-door/`;
+      scene(state.solved ? 'win' : 'idle');
+      say(state.solved ? 'Fair play. You are on the list for life.' : 'Fine. I will tell you.');
+      await door(true);
+      if (celebrate) {
+        confetti();
+        await wait(1100);
+      }
       show('done');
     };
 
     const send = async (thing: string) => {
       thing = thing.trim().replace(/\s+/g, ' ');
       if (busy || !thing) return;
-      if (state.tries.some((t) => t.thing.toLowerCase() === thing.toLowerCase())) return void ($('line').textContent = 'You have already sent that one.');
+      if (state.tries.some((t) => t.thing.toLowerCase() === thing.toLowerCase())) return say('You have already sent that one.');
       busy = true;
-      $('line').textContent = `The bouncer looks at ${thing}.`;
+      root.classList.add('busy');
+      input.value = '';
+      say(`Let me look at ${thing}.`);
+      const asked = post('/door/try', { thing }).then(async (res) => ({ ok: res.ok, d: await res.json() }));
+      asked.catch(() => {});
+      await walkUp('📦');
+      scene('think');
       try {
-        const res = await post('/door/try', { thing });
-        const d = await res.json();
-        if (!res.ok) throw new Error(d.error);
+        const [{ ok, d }] = await Promise.all([asked, wait(500)]);
+        if (!ok) throw new Error(d.error);
         if (d.verdict === 'not_a_thing') {
-          $('line').textContent = `"${d.line}" That one does not count.`;
+          scene('idle');
+          say(`${d.line} That one does not count.`);
         } else {
-          state.tries.push({ thing, verdict: d.verdict, first: !!d.first });
+          d.emoji = d.emoji || '❓';
+          paint($('token') as HTMLCanvasElement, d.emoji);
+          await wait(450);
+          const t: Try = { thing, verdict: d.verdict, first: !!d.first, emoji: d.emoji };
+          state.tries.push(t);
           save();
-          render();
-          $('line').textContent = `${d.verdict === 'in' ? 'In.' : 'Out.'} "${d.line}"`;
-          $('line').dataset.v = d.verdict;
+          say(d.line, d.verdict);
+          stamp(d.verdict === 'in' ? 'IN' : 'OUT', d.verdict);
+          await (d.verdict === 'in' ? letIn() : throwOut());
+          render(t);
+          scene('idle');
         }
-        input.value = '';
       } catch (e) {
-        $('line').textContent = errors[(e as Error).message] ?? 'The bouncer is not answering. Try again in a minute.';
+        scene('idle');
+        say(errors[(e as Error).message] ?? 'I am not answering right now. Try again in a minute.');
       } finally {
         busy = false;
+        root.classList.remove('busy');
       }
     };
     $('send').addEventListener('submit', (e) => {
       e.preventDefault();
       send(input.value);
     });
-    document.querySelectorAll<HTMLButtonElement>('#starters button').forEach((b) => b.addEventListener('click', () => send(b.dataset.thing!)));
 
     $('take').addEventListener('click', async () => {
+      if (busy) return;
       try {
-        const { ids, items } = await (await fetch(`${api}/door/arrivals?attempt=${state.fails}`)).json();
+        const { ids, items, emojis } = await (await fetch(`${api}/door/arrivals?attempt=${state.fails}`)).json();
         const answers: boolean[] = [];
-        const step = () => {
-          $('clipStep').textContent = `Arrival ${answers.length + 1} of 5`;
+        const pips = [...$('pips').children] as HTMLElement[];
+        pips.forEach((p) => (p.className = ''));
+        let moving = false;
+        const step = async () => {
+          moving = true;
           $('arrival').textContent = items[answers.length];
+          pips[answers.length].className = 'now';
+          await walkUp(emojis[answers.length]);
+          moving = false;
         };
-        const choose = async (letIn: boolean) => {
-          answers.push(letIn);
+        const choose = async (yes: boolean) => {
+          if (moving) return;
+          moving = true;
+          pips[answers.length].className = 'done';
+          answers.push(yes);
+          await (yes ? letIn() : throwOut());
           if (answers.length < 5) return step();
+          scene('think');
           const d = await (await post('/door/test', { ids, answers })).json();
           if (d.pass) {
             state.solved = true;
             state.rule = d.rule;
             save();
-            return finish(d.solved);
+            return finish(d.solved, true);
           }
           state.fails++;
           save();
           render();
-          $('line').textContent = `You got ${d.right} of 5. The bouncer takes the clipboard back. That adds 3 to your score.`;
-          delete $('line').dataset.v;
+          scene('out');
+          stamp(`${d.right} OF 5`, 'out');
+          say(`${d.right} of 5. I will have my clipboard back. That adds 3 to your score.`);
           show('probe');
+          await wait(1100);
+          scene('idle');
         };
         $('letIn').onclick = () => choose(true);
         $('turnAway').onclick = () => choose(false);
-        step();
+        say('Here. You work the door. Who gets in?');
         show('clip');
+        step();
       } catch {
-        $('line').textContent = 'The clipboard is missing. Try again in a minute.';
+        say('The clipboard is missing. Try again in a minute.');
       }
     });
 
@@ -236,7 +345,7 @@ const schema = [
         save();
         finish();
       } catch {
-        $('line').textContent = 'The bouncer is not answering. Try again in a minute.';
+        say('I am not answering right now. Try again in a minute.');
       }
     });
     $('share').addEventListener('click', async (e) => {
@@ -256,6 +365,6 @@ const schema = [
       } catch {}
       render();
       if (state.solved || state.gaveUp) finish(d.solved);
-    }).catch(() => ($('line').textContent = 'The door is not open right now. Try again in a few minutes.'));
+    }).catch(() => say('The door is not open right now. Try again in a few minutes.'));
   </script>
 </Base>
