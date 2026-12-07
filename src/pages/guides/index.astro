@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const guides = (await getCollection('guides')).sort((a, b) => +b.data.published - +a.data.published);
+---
+<Base
+  title="Guides to AI for Small Businesses"
+  description="Plain guides for UK small businesses on hiring an AI consultant, what AI work costs, and choosing between automation tools and custom software."
+  crumbs={[{ name: 'Guides', href: '/guides/' }]}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Guides</span></nav>
+      <h1>Guides</h1>
+      <p class="lede">Straight answers to the questions business owners ask before they spend money on AI.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <ul class="svc guide-list">
+        {guides.map((g) => (
+          <li><a href={`/guides/${g.id}/`}><h2>{g.data.title}</h2><p>{g.data.summary}</p></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>

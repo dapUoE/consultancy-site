@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Faq from '../components/Faq.astro';
+import { services } from '../data/services';
+import { getWork } from '../data/work';
+import { cta } from '../data/site';
+import { faqSchema } from '../data/schema';
+const faqs = [
+  { q: 'Do you work in person in London?', a: 'Yes. I am based in London and can come to your office for the audit interviews and workshops. Build work is done remotely, with regular calls.' },
+  { q: 'Do you only work with London businesses?', a: 'No. I work with businesses across the UK. Most projects run remotely after the first meetings.' },
+  { q: 'What size of business do you work with?', a: 'Mostly owner-led firms and teams of up to around fifty people, and founders building a first product. Morphose Capital Partners, a London advisory firm, is a typical client.' },
+  { q: 'What does the first call cover?', a: 'What your business does, where time is being lost or what you want to build, and whether I am the right person for it. It is free and takes 30 minutes.' },
+];
+const related = ['morphose', 'mandatedeck', 'linktwos'].map(getWork);
+---
+<Base
+  title="AI Consultant in London for Small Businesses | Dan Price"
+  description="Independent AI consultant in London. Audits, automation and custom AI tools for small businesses and founders, from a consultant who also writes the code."
+  crumbs={[{ name: 'AI consultant in London', href: '/ai-consultant-london/' }]}
+  schema={[faqSchema(faqs)]}
+>
+  <section class="page-head screen-head-dark">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>AI consultant in London</span></nav>
+      <h1>AI consultant in London, for small businesses and founders</h1>
+      <div class="head-foot"><p class="lede">I am an independent AI consultant and developer based in London. I work with firms that want a clear answer on where AI helps, and someone who can then build it.</p>
+      <div class="hero-cta"><a class="btn" href={cta.href}>{cta.label}</a></div></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <h2>Who I work with in London</h2>
+      <div class="prose">
+        <p>London has no shortage of large AI consultancies. They are built for large companies, with teams, discovery phases and day rates to match. A twenty-person firm usually needs something else: one experienced person who will look at how the business runs, pick the two or three changes that pay back, and build them.</p>
+        <p>I spent two years working with a London M&A advisory firm, where I rebuilt the website, automated reporting and built an AI proposal generator the directors use themselves. I have also built MandateDeck, AI software for London tenant-rep property brokers that uses Transport for London network data to compare commutes to each office.</p>
+        <p>Professional services, property and advisory firms are where I have the most experience, but the method carries across sectors.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><h2>What I offer</h2><a class="arrow" href="/services/">All services</a></div>
+      <ul class="svc">
+        {services.map((s, i) => (
+          <li><a href={`/services/${s.slug}/`}><h3>{s.name}</h3><p>{s.short}</p></a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><h2>Recent work</h2><a class="arrow" href="/work/">All case studies</a></div>
+      <div class="cards three">{related.map((w) => <WorkCard item={w} />)}</div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split"><h2>Questions</h2><Faq items={faqs} /></div>
+  </section>
+</Base>

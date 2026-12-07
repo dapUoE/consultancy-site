@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { work } from '../../data/work';
+---
+<Base
+  title="Case Studies: AI Tools, Apps and Websites"
+  description="Case studies: AI document extraction for property brokers, an AI networking app, a translation platform with 20,000+ users, and client websites."
+  crumbs={[{ name: 'Work', href: '/work/' }]}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Work</span></nav>
+      <h1>Work and case studies</h1>
+      <p class="lede">Products I founded and built, and work for clients. Each one says what the problem was, what I built and what happened.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="cards">{work.map((w, i) => <WorkCard item={w} eager={i < 2} />)}</div>
+    </div>
+  </section>
+</Base>

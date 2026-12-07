@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import { work } from '../../data/work';
+import { getService } from '../../data/services';
+import { shots, tints, fg } from '../../data/shots';
+import { cta } from '../../data/site';
+
+export function getStaticPaths() {
+  return work.map((w) => ({ params: { slug: w.slug }, props: { w } }));
+}
+const { w } = Astro.props;
+const base = Astro.site!.href.replace(/\/$/, '');
+const more = work.filter((o) => o.slug !== w.slug).slice(0, 3);
+const schema = {
+  '@type': 'Article',
+  headline: w.title,
+  description: w.metaDescription,
+  url: `${base}/work/${w.slug}/`,
+  author: { '@id': `${base}/#person` },
+  publisher: { '@id': `${base}/#business` },
+  about: w.name,
+};
+---
+<Base
+  title={w.title}
+  description={w.metaDescription}
+  crumbs={[{ name: 'Work', href: '/work/' }, { name: w.name, href: `/work/${w.slug}/` }]}
+  schema={[schema]}
+  bandTitle="Have a project like this one?"
+>
+  <section class="case-head" style={`--tint:${tints[w.slug]};--fg:${fg(w.slug)}`}>
+    <div class="case-text">
+      <div>
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/work/">Work</a><span>/</span><span>{w.name}</span></nav>
+        <h1>{w.name}: {w.kind}</h1>
+        <p class="lede">{w.summary}</p>
+        <p class="meta">{w.role} · {w.year}{w.url && <> · <a href={w.url} rel="noopener">{w.urlLabel}</a></>}</p>
+      </div>
+      <dl class="facts">
+        {w.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+      </dl>
+    </div>
+    <div class="case-shot"><Image src={shots[w.slug]} alt={`Screenshot of ${w.name}`} widths={[640, 1100, 1440]} sizes="(max-width: 860px) 92vw, 56vw" loading="eager" /></div>
+  </section>
+  <section style="padding:clamp(2rem,5vw,4rem) 0 clamp(3rem,7vw,5.5rem)">
+    <div class="wrap">
+      <div class="cs-block"><h2>The problem</h2><div>{w.problem.map((p) => <p>{p}</p>)}</div></div>
+      <div class="cs-block"><h2>What I built</h2><ul>{w.built.map((p) => <li>{p}</li>)}</ul></div>
+      <div class="cs-block"><h2>The outcome</h2><div>{w.outcome.map((p) => <p>{p}</p>)}</div></div>
+      <div class="cs-block"><h2>Built with</h2><ul class="tags" style="align-self:start">{w.stack.map((t) => <li>{t}</li>)}</ul></div>
+      <div class="cs-block"><h2>Services involved</h2><ul class="tags" style="align-self:start">{w.services.map((s) => <li><a href={`/services/${s}/`}>{getService(s).name}</a></li>)}</ul></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><h2>More work</h2><a class="arrow" href="/work/">All case studies</a></div>
+      <div class="cards three">{more.map((m) => <WorkCard item={m} />)}</div>
+    </div>
+  </section>
+</Base>

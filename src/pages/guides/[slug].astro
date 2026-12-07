@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { getCollection, render } from 'astro:content';
+import { getService } from '../../data/services';
+import { faqSchema } from '../../data/schema';
+import { cta } from '../../data/site';
+
+export async function getStaticPaths() {
+  const guides = await getCollection('guides');
+  return guides.map((g) => ({ params: { slug: g.id }, props: { g } }));
+}
+const { g } = Astro.props;
+const { Content } = await render(g);
+const base = Astro.site!.href.replace(/\/$/, '');
+const service = getService(g.data.service);
+const others = (await getCollection('guides')).filter((o) => o.id !== g.id);
+const fmt = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const article = {
+  '@type': 'Article',
+  headline: g.data.title,
+  description: g.data.description,
+  datePublished: g.data.published.toISOString(),
+  dateModified: (g.data.updated ?? g.data.published).toISOString(),
+  url: `${base}/guides/${g.id}/`,
+  mainEntityOfPage: `${base}/guides/${g.id}/`,
+  image: `${base}/og.png`,
+  author: { '@id': `${base}/#person` },
+  publisher: { '@id': `${base}/#business` },
+};
+---
+<Base
+  title={g.data.seoTitle}
+  description={g.data.description}
+  crumbs={[{ name: 'Guides', href: '/guides/' }, { name: g.data.title, href: `/guides/${g.id}/` }]}
+  schema={[article, ...(g.data.faqs.length ? [faqSchema(g.data.faqs)] : [])]}
+>
+  <section class="page-head guide-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a></nav>
+      <h1>{g.data.title}</h1>
+      <p class="byline">By <a href="/about/">Dan Price</a> · {g.data.updated ? `Updated ${fmt(g.data.updated)}` : fmt(g.data.published)}</p>
+    </div>
+  </section>
+  <section class="guide-body">
+    <div class="wrap guide-grid">
+      <article class="article"><Content /></article>
+      <aside class="guide-side">
+        <p class="side-label">Related service</p>
+        <h2><a href={`/services/${service.slug}/`}>{service.name}</a></h2>
+        <p>{service.short}</p>
+        <a class="btn" href={cta.href}>{cta.label}</a>
+      </aside>
+    </div>
+  </section>
+  {g.data.faqs.length > 0 && (
+    <section class="section">
+      <div class="wrap split"><h2>Quick answers</h2><Faq items={g.data.faqs} /></div>
+    </section>
+  )}
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>More guides</h2></div>
+      <ul class="svc guide-list">
+        {others.map((o) => <li><a href={`/guides/${o.id}/`}><h3>{o.data.title}</h3><p>{o.data.summary}</p></a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>

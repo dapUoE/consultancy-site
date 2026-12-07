@@ -1,0 +1,91 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import Faq from '../../components/Faq.astro';
+import { services } from '../../data/services';
+import { getWork } from '../../data/work';
+import { cta, site } from '../../data/site';
+import { faqSchema } from '../../data/schema';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props;
+const base = Astro.site!.href.replace(/\/$/, '');
+const related = s.work.map(getWork);
+const others = services.filter((o) => o.slug !== s.slug);
+const serviceSchema = {
+  '@type': 'Service',
+  name: s.name,
+  serviceType: s.name,
+  description: s.metaDescription,
+  url: `${base}/services/${s.slug}/`,
+  provider: { '@id': `${base}/#business` },
+  areaServed: { '@type': 'Country', name: site.areaServed },
+};
+---
+<Base
+  title={s.title}
+  description={s.metaDescription}
+  crumbs={[{ name: 'Services', href: '/services/' }, { name: s.name, href: `/services/${s.slug}/` }]}
+  schema={[serviceSchema, faqSchema(s.faqs)]}
+>
+  <section class="page-head screen-head-dark">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/services/">Services</a><span>/</span><span>{s.name}</span></nav>
+      <h1>{s.h1}</h1>
+      <div class="head-foot"><p class="lede">{s.lede}</p>
+      <div class="hero-cta"><a class="btn" href={cta.href}>{cta.label}</a><a class="arrow" href="#work">See related work</a></div></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <h2>This is a good fit if</h2>
+      <ul class="ticks">{s.fit.map((f) => <li>{f}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><h2>What you get</h2></div>
+      <div class="defs">
+        {s.deliverables.map((d) => <div><h3>{d.name}</h3><p>{d.text}</p></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><h2>How it works</h2></div>
+      <ol class="steps">
+        {s.steps.map((st) => <li><h3>{st.name}</h3><p>{st.text}</p></li>)}
+      </ol>
+      <div class="note" style="margin-top:3rem"><h3>A straight answer</h3><p>{s.honest}</p></div>
+      {s.slug === 'ai-automation' && <p style="margin-top:1.5rem">Not sure a task is worth automating? Try the free <a href="/tools/automation-savings-calculator/">automation savings calculator</a>.</p>}
+    </div>
+  </section>
+
+  <section class="section" id="work">
+    <div class="wrap">
+      <div class="sec-head"><h2>Related work</h2><a class="arrow" href="/work/">All case studies</a></div>
+      <div class={`cards ${related.length > 2 ? 'three' : ''}`}>
+        {related.map((w) => <WorkCard item={w} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <h2>Questions about {s.name.toLowerCase().replace('ai ', 'AI ')}</h2>
+      <Faq items={s.faqs} />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><h2>Other services</h2></div>
+      <ul class="tags">{others.map((o) => <li><a href={`/services/${o.slug}/`}>{o.name}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>

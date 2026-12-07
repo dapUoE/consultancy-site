@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base title="Privacy" description="How this website handles personal data: no cookies, cookieless visit counts, and enquiries handled by email only." crumbs={[{ name: 'Privacy', href: '/privacy/' }]} noBand>
+  <section class="page-head">
+    <div class="wrap prose">
+      <h1>Privacy</h1>
+      <p class="lede">This website sets no cookies and runs no advertising scripts.</p>
+      <p>Visits are counted with Cloudflare Web Analytics, which does not use cookies, does not store anything on your device and does not track you across websites. It records which pages are viewed, the referring site, and the browser, device type and country of the visit.</p>
+      <p>The contact form does not send anything to this website. It opens your own email app with your message filled in, and the message is only sent if you choose to send it.</p>
+      <p>If you email {site.name}, your message and contact details are used only to reply to you and to carry out any work you ask for. They are not shared or sold. To have your details deleted, email <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+    </div>
+  </section>
+</Base>

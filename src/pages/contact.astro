@@ -1,0 +1,55 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+import { services } from '../data/services';
+---
+<Base
+  title="Contact | Book a Free 30-Minute Call"
+  description="Book a free 30-minute call with Dan Price about AI consultancy, automation, a custom AI tool, an app or a website for your business."
+  crumbs={[{ name: 'Contact', href: '/contact/' }]}
+  noBand
+>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Contact</span></nav>
+      <h1>Book a free {site.callLength} call</h1>
+      <p class="lede">Tell me a little about your business and what you want to fix or build. I reply to every enquiry myself.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <div class="prose">
+        <h2 style="margin-top:0">Email</h2>
+        <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+        <h2>LinkedIn</h2>
+        <p><a href={site.linkedin} rel="noopener">Dan Price on LinkedIn</a></p>
+        <h2>Where</h2>
+        <p>{site.city}, working with businesses across the UK.</p>
+        {site.bookingUrl && <p><a class="btn" href={site.bookingUrl}>Pick a time</a></p>}
+      </div>
+      <form class="form" id="enquiry" data-to={site.email}>
+        <label>Your name <input name="name" autocomplete="name" required /></label>
+        <label>Business <input name="business" autocomplete="organization" /></label>
+        <label>What do you need help with?
+          <select name="service">
+            <option>Not sure yet</option>
+            {services.map((s) => <option>{s.name}</option>)}
+          </select>
+        </label>
+        <label>A few sentences about the problem or idea <textarea name="message" required></textarea></label>
+        <button class="btn" type="submit">Write the email</button>
+        <p class="muted" style="font-size:.92rem;margin:0">This opens your email app with the message filled in. Nothing is stored on this website.</p>
+      </form>
+    </div>
+  </section>
+  <script>
+    const form = document.getElementById('enquiry') as HTMLFormElement;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const subject = `Enquiry: ${d.get('service')} (${d.get('business') || d.get('name')})`;
+      const body = `${d.get('message')}\n\n${d.get('name')}\n${d.get('business') || ''}`;
+      location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
+  </script>
+</Base>

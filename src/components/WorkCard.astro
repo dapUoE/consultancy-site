@@ -1,0 +1,17 @@
+---
+import { Image } from 'astro:assets';
+import type { Work } from '../data/work';
+import { shots, tints } from '../data/shots';
+interface Props { item: Work; eager?: boolean }
+const { item, eager } = Astro.props;
+---
+<a class="card" href={`/work/${item.slug}/`}>
+  <div class="panel" style={`--tint:${tints[item.slug]}`}>
+    <Image src={shots[item.slug]} alt={`${item.name} homepage`} widths={[640, 1000, 1440]} sizes="(max-width: 680px) 80vw, 60vw" loading={eager ? 'eager' : 'lazy'} />
+  </div>
+  <div class="cap">
+    <h3>{item.name}</h3>
+    <span class="kind">{item.kind}</span>
+    <p>{item.stat}. {item.statLabel}.</p>
+  </div>
+</a>

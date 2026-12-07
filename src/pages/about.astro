@@ -1,0 +1,36 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import dan from '../assets/dan.jpg';
+---
+<Base
+  title="About Dan Price | AI Consultant and Developer in London"
+  description="Dan Price is an AI consultant and software developer in London: founder of MandateDeck and an AI translation platform, and co-founder of Linktwos."
+  crumbs={[{ name: 'About', href: '/about/' }]}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>About</span></nav>
+      <h1>About Dan Price</h1>
+      <p class="lede">I am an AI consultant and software developer based in London. I help small and mid-sized businesses work out where AI is worth using, and I build the software myself.</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <div class="portrait"><Image src={dan} alt="Dan Price" widths={[400, 700]} sizes="(max-width: 860px) 90vw, 440px" loading="eager" /></div>
+      <div class="prose">
+        <h2 style="margin-top:0">Background</h2>
+        <p>I studied Computer Science and Economics at the University of Exeter and graduated with First-Class Honours, then stayed for an MSc in FinTech. The mix matters for this work: half of an AI project is the technology and the other half is whether it pays for itself.</p>
+        <p>From 2024 to 2026 I worked with Morphose Capital Partners, a London M&A and fundraising advisory firm. I researched companies for the deal team, rebuilt the firm's website, which saved £3,000 a year, automated internal reporting and built a tool that lets directors generate proposals in the house style.</p>
+        <h2>Products I have built</h2>
+        <p>In 2023 I started <a href="/work/ai-translation-platform/">an AI translation platform</a> for web fiction. It has had more than 20,000 unique users.</p>
+        <p><a href="/work/linktwos/">Linktwos</a> is a professional networking app I co-founded, where an AI matchmaker introduces members to each other. I lead the product and engineering. It is live on iPhone, Android and the web, has been awarded three grants and was nominated for Tech Startup of the Year at Exeter.</p>
+        <p><a href="/work/mandatedeck/">MandateDeck</a> is software I built for tenant-rep property brokers. It reads landlord brochures with AI and produces a ranked shortlist for the client.</p>
+        <h2>How I work</h2>
+        <p>You deal with me directly, from the first call to launch. I write proposals in plain English, show working software early, and build things so that you are never dependent on me: accounts in your name, common tools and written documentation.</p>
+        <p>I use AI tools every day in my own work, which is how I know what they are good at and where they still need a person checking.</p>
+        <p><a class="arrow" href="/services/">See what I offer</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,172 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { faqSchema } from '../../data/schema';
+import { cta } from '../../data/site';
+const base = Astro.site!.href.replace(/\/$/, '');
+const url = `${base}/tools/automation-savings-calculator/`;
+const faqs = [
+  { q: 'How do I work out what a manual task costs my business?', a: 'Multiply the minutes it takes by how often it is done and by how many people do it, to get hours a year. Multiply that by what an hour of their time costs you, including employer costs, not only their pay.' },
+  { q: 'What hourly cost should I use?', a: 'Use the full cost of the person to the business. A common rough method is annual salary plus employer National Insurance and pension, divided by the hours they actually work in a year. If you are unsure, start with their hourly pay and add a quarter.' },
+  { q: 'How much time does AI automation save?', a: 'It depends on what is left for a person. Where AI helps someone do a task, published studies measured gains from 14% more work an hour to tasks finished 55.8% faster. Where software does the task and a person only checks results or handles exceptions, the saving can be 70% to 90% or more.' },
+  { q: 'Why does the calculator not assume 100% of the task is automated?', a: 'Because it rarely is. Someone still checks results, handles the odd cases and fixes what goes wrong, which is why you set the share yourself.' },
+  { q: 'What does payback time mean?', a: 'It is how long the savings take to cover what the automation cost to build, after paying its monthly running costs. A payback of under a year is usually an easy decision. Over two years deserves a harder look.' },
+  { q: 'Is saved time the same as saved money?', a: 'Only if the time is used for something of value, or if it avoids hiring. The calculator shows the value of the time released. Whether that becomes money depends on what you do with it.' },
+];
+const schema = [
+  {
+    '@type': 'WebApplication',
+    name: 'Automation savings calculator',
+    url,
+    description: 'Free calculator that estimates the yearly cost of a manual task, what automating it would save, and how long a build would take to pay for itself.',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+    author: { '@id': `${base}/#person` },
+  },
+  faqSchema(faqs),
+];
+---
+<Base
+  title="Automation Savings Calculator: Cost of a Manual Task"
+  description="Free calculator: enter how long a manual task takes and how often, and see what it costs a year, what automating it would save and how fast it pays back."
+  crumbs={[{ name: 'Automation savings calculator', href: '/tools/automation-savings-calculator/' }]}
+  schema={schema}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Automation savings calculator</span></nav>
+      <h1>Automation savings calculator</h1>
+      <p class="lede">Pick one repetitive task. See what it costs your business each year, what automating it would save, and how quickly a build would pay for itself.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap calc">
+      <form class="form calc-form" id="calc" onsubmit="return false">
+        <h2>The task today</h2>
+        <label>Minutes each time it is done <input type="number" name="minutes" value="15" min="1" max="600" step="1" inputmode="numeric" /></label>
+        <label>Times a week, per person <input type="number" name="times" value="20" min="1" max="2000" step="1" inputmode="numeric" /></label>
+        <label>People who do it <input type="number" name="people" value="2" min="1" max="500" step="1" inputmode="numeric" /></label>
+        <label>Cost of an hour of their time (£) <input type="number" name="rate" value="20" min="1" max="500" step="1" inputmode="decimal" /></label>
+        <label>Weeks worked a year <input type="number" name="weeks" value="46" min="1" max="52" step="1" inputmode="numeric" /></label>
+        <h2>The automation</h2>
+        <label>Share of the task it would remove: <output id="shareOut">70%</output>
+          <input type="range" name="share" value="70" min="10" max="100" step="5" />
+        </label>
+        <div class="calc-presets" role="group" aria-label="Starting points for the share removed">
+          <button type="button" data-share="30">AI helps a person: 30%</button>
+          <button type="button" data-share="70">A person checks every result: 70%</button>
+          <button type="button" data-share="90">A person handles exceptions only: 90%</button>
+        </div>
+        <p class="muted calc-hint">Starting points, not measurements. <a href="#how-much">How to choose</a>.</p>
+        <label>Cost to build (£) <input type="number" name="build" value="5000" min="0" max="1000000" step="100" inputmode="numeric" /></label>
+        <label>Cost to run each month (£) <input type="number" name="run" value="50" min="0" max="100000" step="5" inputmode="numeric" /></label>
+      </form>
+
+      <div class="calc-out" aria-live="polite">
+        <div class="calc-big">
+          <span class="calc-label">This task costs you</span>
+          <strong id="oCost">£0</strong>
+          <span class="calc-sub"><b id="oHours">0</b> hours a year</span>
+        </div>
+        <dl class="calc-rows">
+          <div><dt>Hours released a year</dt><dd id="oSavedHours">0</dd></div>
+          <div><dt>Value of that time a year</dt><dd id="oSaved">£0</dd></div>
+          <div><dt>Running cost a year</dt><dd id="oRun">£0</dd></div>
+          <div><dt>Net saving a year</dt><dd id="oNet">£0</dd></div>
+          <div><dt>Build pays for itself in</dt><dd id="oPayback">0</dd></div>
+          <div><dt>Net position after three years</dt><dd id="oThree">£0</dd></div>
+        </dl>
+        <p class="calc-verdict" id="oVerdict"></p>
+        <a class="btn" href={cta.href}>{cta.label}</a>
+        <p class="muted calc-note">Runs in your browser. Nothing you type is sent or stored.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0" id="how-much">
+    <div class="wrap split">
+      <h2>How much time can AI automation save?</h2>
+      <div class="prose">
+        <p>There is no single figure. What decides it is how much of the task is still left for a person once the software is in place. It helps to think of three levels.</p>
+        <h3>1. AI helps a person do the task</h3>
+        <p>The person still does the work, with AI drafting or suggesting. This is the level with the best published measurements. In a study of 5,179 customer support agents, those given an AI assistant resolved 14% more issues an hour, and new staff 34% more (<a href="https://www.nber.org/papers/w31161" rel="noopener">Brynjolfsson, Li and Raymond, 2023</a>). In a controlled test, developers with an AI coding assistant finished a set task 55.8% faster (<a href="https://arxiv.org/abs/2302.06590" rel="noopener">Peng and others, 2023</a>). So a saving somewhere between a seventh and a half is a fair expectation.</p>
+        <h3>2. Software does the task and a person checks every result</h3>
+        <p>What remains is the checking. If a task takes ten minutes by hand and checking the software's result takes three, the saving is 70%. Time both on a few real examples and you have your number.</p>
+        <h3>3. Software does the task and a person handles the exceptions</h3>
+        <p>What remains is the share of cases the software cannot finish. If one case in ten needs a person, the saving is about 90%. This level only suits tasks where the inputs are consistent and an occasional mistake is cheap to put right.</p>
+        <h3>Why not assume 90%?</h3>
+        <p>Savings of 90% and more do happen, at level 3, on tidy and repetitive work. Most first projects sit at level 2, because people rightly want to see results before they trust them. Messy inputs, unusual cases and the cost of a wrong answer all pull the figure down. If you are unsure, run the calculator at 50% and again at 90%. If the task is worth automating at 50%, the decision is easy.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <h2>How it is worked out</h2>
+      <div class="prose">
+        <p><strong>Hours a year</strong> = minutes each time × times a week × people × weeks worked ÷ 60.</p>
+        <p><strong>Cost a year</strong> = hours a year × cost of an hour.</p>
+        <p><strong>Hours released</strong> = hours a year × the share the automation removes.</p>
+        <p><strong>Net saving</strong> = value of the hours released, less twelve months of running costs.</p>
+        <p><strong>Payback</strong> = build cost ÷ net saving a month.</p>
+        <p>The starting numbers are examples to show how it works. They are not averages. Replace every one with your own.</p>
+        <h2>What it leaves out</h2>
+        <p>It counts time only. It does not count fewer mistakes, faster replies to customers, or work you could take on with the time. It also does not count the hours your own staff spend helping to set the automation up and learning to use it. Treat the result as a first test of whether a task is worth a closer look, not as a quote.</p>
+        <p>For what builds tend to cost, see <a href="/guides/ai-consultant-cost-uk/">how much an AI consultant costs in the UK</a>. To decide how to build it, see <a href="/guides/zapier-make-n8n-or-custom-code/">Zapier, Make, n8n or custom code</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split"><h2>Questions</h2><Faq items={faqs} /></div>
+  </section>
+
+  <script>
+    const form = document.getElementById('calc') as HTMLFormElement;
+    const $ = (id: string) => document.getElementById(id)!;
+    const gbp = (n: number) => (n < 0 ? '-£' : '£') + Math.abs(Math.round(n)).toLocaleString('en-GB');
+    const num = (n: number) => Math.round(n).toLocaleString('en-GB');
+    const val = (name: string) => Math.max(0, Number((form.elements.namedItem(name) as HTMLInputElement).value) || 0);
+    function run() {
+      const hours = (val('minutes') * val('times') * val('people') * val('weeks')) / 60;
+      const cost = hours * val('rate');
+      const share = val('share') / 100;
+      const savedHours = hours * share;
+      const saved = cost * share;
+      const runYear = val('run') * 12;
+      const net = saved - runYear;
+      const build = val('build');
+      $('shareOut').textContent = `${Math.round(share * 100)}%`;
+      $('oCost').textContent = `${gbp(cost)} a year`;
+      $('oHours').textContent = num(hours);
+      $('oSavedHours').textContent = num(savedHours);
+      $('oSaved').textContent = gbp(saved);
+      $('oRun').textContent = gbp(runYear);
+      $('oNet').textContent = gbp(net);
+      $('oThree').textContent = gbp(net * 3 - build);
+      let payback = 'Never, at these numbers';
+      let verdict = 'At these numbers the running cost is more than the time it frees up. This task is not worth automating on time saved alone.';
+      if (net > 0) {
+        const months = build / (net / 12);
+        payback = months < 1 ? 'Under a month' : months < 24 ? `${Math.ceil(months)} months` : `${(months / 12).toFixed(1)} years`;
+        verdict = months <= 12
+          ? 'It pays for itself within a year. On these numbers this is worth doing.'
+          : months <= 24
+            ? 'It pays for itself within two years. Worth doing if the task is not going away and the numbers are solid.'
+            : 'It takes more than two years to pay back. Look for a cheaper way to build it, or a bigger task to start with.';
+      }
+      $('oPayback').textContent = payback;
+      $('oVerdict').textContent = verdict;
+    }
+    document.querySelectorAll<HTMLButtonElement>('.calc-presets button').forEach((b) =>
+      b.addEventListener('click', () => {
+        (form.elements.namedItem('share') as HTMLInputElement).value = b.dataset.share!;
+        run();
+      }),
+    );
+    form.addEventListener('input', run);
+    run();
+  </script>
+</Base>

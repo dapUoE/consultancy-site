@@ -1,0 +1,155 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles.css';
+import { site, nav, cta } from '../data/site';
+import { services } from '../data/services';
+import { work } from '../data/work';
+import { industries } from '../data/industries';
+
+interface Props {
+  title: string;
+  description: string;
+  schema?: object[];
+  crumbs?: { name: string; href: string }[];
+  noBand?: boolean;
+  bandTitle?: string;
+  tone?: 'blue';
+}
+const { title, description, schema = [], crumbs, noBand, bandTitle, tone } = Astro.props;
+const base = Astro.site!.href.replace(/\/$/, '');
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const path = Astro.url.pathname;
+const withBrand = `${title} | ${site.name}`;
+const fullTitle = title.includes(site.name) || withBrand.length > 60 ? title : withBrand;
+
+const org = {
+  '@type': 'ProfessionalService',
+  '@id': `${base}/#business`,
+  name: site.legalName,
+  description: site.description,
+  url: `${base}/`,
+  email: site.email,
+  image: `${base}/og.png`,
+  address: { '@type': 'PostalAddress', addressLocality: site.city, addressCountry: site.country },
+  areaServed: { '@type': 'Country', name: site.areaServed },
+  founder: { '@id': `${base}/#person` },
+  sameAs: [site.linkedin],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Services',
+    itemListElement: services.map((s) => ({
+      '@type': 'Offer',
+      itemOffered: { '@type': 'Service', name: s.name, url: `${base}/services/${s.slug}/` },
+    })),
+  },
+};
+const person = {
+  '@type': 'Person',
+  '@id': `${base}/#person`,
+  name: site.person,
+  jobTitle: 'AI consultant and software developer',
+  url: `${base}/about/`,
+  sameAs: [site.linkedin],
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Exeter' },
+  knowsAbout: ['Artificial intelligence', 'Workflow automation', 'Large language models', 'Web application development', 'iOS development', 'Android development', 'Web design'],
+};
+const website = { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: site.name, publisher: { '@id': `${base}/#business` } };
+const breadcrumb = crumbs && {
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ name: 'Home', href: '/' }, ...crumbs].map((c, i) => ({
+    '@type': 'ListItem', position: i + 1, name: c.name, item: `${base}${c.href}`,
+  })),
+};
+const graph = { '@context': 'https://schema.org', '@graph': [org, person, website, ...(breadcrumb ? [breadcrumb] : []), ...schema] };
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="msvalidate.01" content="642F90D5782CAB93837F45C3D8C2E94D" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${base}/og.png`} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class:list={["site-head", tone && `on-${tone}`]}>
+      <div class="wrap">
+        <a class="brand" href="/"><i></i>{site.name}<small>{site.descriptor}</small></a>
+        <nav class="site-nav" aria-label="Main">
+          {nav.map((n) => (
+            <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined} class={n.label === 'About' || n.label === 'Guides' ? 'hide-xs' : undefined}>{n.label}</a>
+          ))}
+          <a class="btn small" href={cta.href}>Book a call</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    {!noBand && (
+      <section class="band">
+        <div class="wrap">
+          <div>
+            <h2>{bandTitle ?? 'Tell me what is slowing your business down.'}</h2>
+            <p>A free {site.callLength} call. You describe the problem, I tell you honestly whether AI or software will fix it and what it would take.</p>
+          </div>
+          <div>
+            <a class="btn" href={cta.href}>{cta.label}</a>
+            <span class="or">or email <a href={`mailto:${site.email}`}>{site.email}</a></span>
+          </div>
+        </div>
+      </section>
+    )}
+    <footer class="site-foot">
+      <div class="wrap">
+        <div class="foot-grid">
+          <div>
+            <a class="brand" href="/"><i></i>{site.name}</a>
+            <p>{site.descriptor}. Based in {site.city}, working with businesses across the UK.</p>
+            <p><a href={`mailto:${site.email}`}>{site.email}</a><br /><a href={site.linkedin} rel="me noopener">LinkedIn</a></p>
+          </div>
+          <nav aria-label="Services">
+            <h2>Services</h2>
+            <ul>{services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a></li>)}</ul>
+          </nav>
+          <nav aria-label="Work">
+            <h2>Work</h2>
+            <ul>{work.map((w) => <li><a href={`/work/${w.slug}/`}>{w.name}</a></li>)}</ul>
+          </nav>
+          <nav aria-label="Company">
+            <h2>More</h2>
+            <ul>
+              <li><a href="/about/">About</a></li>
+              <li><a href="/guides/">Guides</a></li>
+              <li><a href="/tools/automation-savings-calculator/">Automation savings calculator</a></li>
+              {industries.map((i) => <li><a href={`/industries/${i.slug}/`}>AI for {i.name.toLowerCase().replace('m&a', 'M&A')}</a></li>)}
+              <li><a href="/ai-consultant-london/">AI consultant in London</a></li>
+              <li><a href="/contact/">Contact</a></li>
+              <li><a href="/privacy/">Privacy</a></li>
+            </ul>
+          </nav>
+        </div>
+        <div class="legal"><span>© {new Date().getFullYear()} {site.legalName}</span><span>{site.city}, United Kingdom</span></div>
+      </div>
+    </footer>
+    {site.cfBeacon && import.meta.env.PROD && (
+      <script is:inline type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: site.cfBeacon })}></script>
+    )}
+  </body>
+</html>

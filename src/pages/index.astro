@@ -1,0 +1,96 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import dan from '../assets/dan.jpg';
+import { shots, tints, fg } from '../data/shots';
+import Faq from '../components/Faq.astro';
+import { site, cta } from '../data/site';
+import { services, generalFaqs } from '../data/services';
+import { featured, work } from '../data/work';
+import { faqSchema } from '../data/schema';
+---
+<Base
+  title="AI Consultant and Developer for Small Businesses | Dan Price"
+  description="London-based AI consultant and developer. I find where AI will save your business time, then build it: automations, AI tools, apps and websites."
+  schema={[faqSchema(generalFaqs)]}
+  tone="blue"
+>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <h1>AI consultant and software developer for small businesses.</h1>
+      <div class="hero-foot">
+        <p class="lede">I find where AI will save your business real time or money, then I build the software that does it. Based in {site.city}, working across the UK.</p>
+        <div class="hero-cta">
+          <a class="btn" href={cta.href}>{cta.label}</a>
+          <a class="arrow" href="#work">See the work</a>
+        </div>
+      </div>
+    </div>
+    <div class="strip" aria-hidden="true">
+      <div class="track">
+        {[...work, ...work].map((w) => (
+          <a href={`/work/${w.slug}/`} tabindex="-1"><Image src={shots[w.slug]} alt="" height={500} width={800} loading="eager" /></a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="stack" id="work" aria-label="Selected work">
+    {featured.map((w, i) => (
+      <article class="slide" style={`--tint:${tints[w.slug]};--fg:${fg(w.slug)}`}>
+        <div class="slide-text">
+          <p class="count"><span>{String(i + 1).padStart(2, '0')} / {String(featured.length).padStart(2, '0')}</span><span>{w.kind}</span></p>
+          <div>
+            <h2>{w.name}</h2>
+            <p class="lede">{w.stat}. {w.statLabel}.</p>
+            <a class="arrow" href={`/work/${w.slug}/`}>Read the case study</a>
+          </div>
+        </div>
+        <a class="slide-shot" href={`/work/${w.slug}/`} tabindex="-1" aria-hidden="true">
+          <Image src={shots[w.slug]} alt="" widths={[640, 1000, 1440]} sizes="(max-width: 860px) 90vw, 58vw" loading={i === 0 ? 'eager' : 'lazy'} />
+        </a>
+      </article>
+    ))}
+  </section>
+
+  <section class="screen dark" id="services">
+    <div class="wrap screen-head"><h2>Services</h2><a class="arrow" href="/services/">All services</a></div>
+    <ul class="svc">
+      {services.map((s) => (
+        <li><a href={`/services/${s.slug}/`}><h3>{s.name}</h3><p>{s.short}</p></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="screen about">
+    <div class="wrap about-grid">
+      <div class="portrait"><Image src={dan} alt="Dan Price" widths={[400, 800]} sizes="(max-width: 860px) 90vw, 40vw" /></div>
+      <div class="prose">
+        <h2>You work with the person who builds it.</h2>
+        <p>I am Dan Price. I have a first-class degree in Computer Science and Economics and an MSc in FinTech from the University of Exeter, and I have spent the last three years building AI products: a translation platform with more than 20,000 users, a networking app on the App Store and Google Play, and software that reads property brochures for brokers.</p>
+        <p>I also spent two years inside an M&A advisory firm, so I know how a professional services business runs and where the hours go.</p>
+        <p><a class="arrow" href="/about/">More about me</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen tinted">
+    <div class="wrap">
+      <div class="sec-head"><h2>How a project runs</h2></div>
+      <ol class="steps">
+        <li><h3>Free call</h3><p>Thirty minutes on what is slowing you down. If I am not the right person, I will say so.</p></li>
+        <li><h3>Audit or scope</h3><p>I look at the process or the product idea in detail and write up what to build, the cost and the risks.</p></li>
+        <li><h3>Build</h3><p>Working software on a private link from early on, tested on your real documents and data.</p></li>
+        <li><h3>Launch</h3><p>Go live, train your team, measure the result against the estimate, and keep improving it.</p></li>
+      </ol>
+      <p class="names"><span>Built for and with</span> Morphose Capital Partners, Tinker Tailor, Linktwos <span>and</span> MandateDeck.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap split">
+      <div><h2>Common questions</h2></div>
+      <Faq items={generalFaqs} />
+    </div>
+  </section>
+</Base>

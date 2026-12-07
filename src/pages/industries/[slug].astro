@@ -1,0 +1,69 @@
+---
+import Base from '../../layouts/Base.astro';
+import WorkCard from '../../components/WorkCard.astro';
+import Faq from '../../components/Faq.astro';
+import { industries } from '../../data/industries';
+import { getWork } from '../../data/work';
+import { getService } from '../../data/services';
+import { cta, site } from '../../data/site';
+import { faqSchema } from '../../data/schema';
+
+export function getStaticPaths() {
+  return industries.map((i) => ({ params: { slug: i.slug }, props: { i } }));
+}
+const { i } = Astro.props;
+const base = Astro.site!.href.replace(/\/$/, '');
+const related = i.work.map(getWork);
+const schema = {
+  '@type': 'Service',
+  name: i.title,
+  description: i.metaDescription,
+  url: `${base}/industries/${i.slug}/`,
+  provider: { '@id': `${base}/#business` },
+  areaServed: { '@type': 'Country', name: site.areaServed },
+  audience: { '@type': 'BusinessAudience', name: i.name },
+};
+---
+<Base
+  title={i.title}
+  description={i.metaDescription}
+  crumbs={[{ name: i.name, href: `/industries/${i.slug}/` }]}
+  schema={[schema, faqSchema(i.faqs)]}
+>
+  <section class="page-head screen-head-dark">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>{i.name}</span></nav>
+      <h1>{i.h1}</h1>
+      <div class="head-foot"><p class="lede">{i.lede}</p>
+      <div class="hero-cta"><a class="btn" href={cta.href}>{cta.label}</a></div></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <h2>Where the hours go</h2>
+      <div class="prose">{i.why.map((p) => <p>{p}</p>)}</div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>What AI can take on</h2></div>
+      <div class="defs">{i.uses.map((u) => <div><h3>{u.name}</h3><p>{u.text}</p></div>)}</div>
+      <div class="note"><h3>What I have already built</h3><p>{i.proof}</p></div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>Case study</h2></div>
+      <div class="cards">{related.map((w) => <WorkCard item={w} />)}</div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap split"><h2>Questions</h2><Faq items={i.faqs} /></div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-head"><h2>Services involved</h2></div>
+      <ul class="tags">{i.services.map((s) => <li><a href={`/services/${s}/`}>{getService(s).name}</a></li>)}</ul>
+    </div>
+  </section>
+</Base>
