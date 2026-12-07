@@ -359,6 +359,10 @@ const schema = [
       day = d.day;
       n = d.n;
       $('num').textContent = `#${n}`;
+      if (new URLSearchParams(location.search).has('reset')) {
+        localStorage.removeItem(`door-${day}`);
+        history.replaceState(null, '', location.pathname);
+      }
       try {
         const saved = JSON.parse(localStorage.getItem(`door-${day}`) ?? 'null');
         if (saved) state = saved;
