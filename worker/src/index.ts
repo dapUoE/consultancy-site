@@ -8,6 +8,8 @@ interface Env {
   ALLOWED_ORIGINS: string;
   GAME_DAILY_LIMIT: string;
   GAME_PER_VISITOR_DAILY_LIMIT: string;
+  RACE_DAILY_LIMIT: string;
+  RACE_PER_VISITOR_DAILY_LIMIT: string;
   LIMITS: KVNamespace;
 }
 
@@ -124,9 +126,9 @@ function apiError(error: unknown, headers: Record<string, string>): Response {
   return json({ error: 'failed' }, 502, headers);
 }
 
-async function tally(kv: KVNamespace): Promise<{ bot: number; player: number }> {
-  const [bot, player] = await Promise.all([kv.get('g:bot'), kv.get('g:player')]);
-  return { bot: Number(bot ?? '0'), player: Number(player ?? '0') };
+async function tally(kv: KVNamespace): Promise<{ bot: number; player: number; reads: number; readsRight: number }> {
+  const [bot, player, n, ok] = await Promise.all([kv.get('g:bot'), kv.get('g:player'), kv.get('r:n'), kv.get('r:ok')]);
+  return { bot: Number(bot ?? '0'), player: Number(player ?? '0'), reads: Number(n ?? '0'), readsRight: Number(ok ?? '0') };
 }
 
 async function play(request: Request, env: Env, headers: Record<string, string>): Promise<Response> {
@@ -186,6 +188,75 @@ async function play(request: Request, env: Env, headers: Record<string, string>)
   }
 }
 
+// ---- Beat the bot: the race -------------------------------------------------
+// Three of these messages are shown to the player, who taps the answers. The model
+// reads each one at the same moment and its real response time is reported.
+
+type Round = { text: string; product: string; quantity: number; day: string; slot: string; products: string[]; quantities: number[]; whens: string[] };
+const ROUNDS: Round[] = [
+  { text: 'Morning! We said ten of the soap, but scrap that, it is the paper we are out of. Make it a dozen, on the day after Tuesday, before lunch.', product: 'printer paper', quantity: 12, day: 'Wednesday', slot: 'morning', products: ['hand soap', 'printer paper', 'paper cups', 'tea bags'], quantities: [10, 12, 2, 22], whens: ['Tuesday morning', 'Wednesday morning', 'Wednesday afternoon', 'Thursday morning'] },
+  { text: 'hiya, can u do oat milk again? last time was 8 boxes and it ran out by weds so double it this time. friday is fine, any time after 2', product: 'oat milk', quantity: 16, day: 'Friday', slot: 'afternoon', products: ['oat milk', 'coffee beans', 'tea bags', 'paper cups'], quantities: [8, 16, 2, 10], whens: ['Wednesday afternoon', 'Friday morning', 'Friday afternoon', 'Thursday afternoon'] },
+  { text: 'Please cancel the coffee order from my earlier email. Instead we need tea bags, 6 boxes for the kitchen and another 3 for reception. Deliver Monday, first thing.', product: 'tea bags', quantity: 9, day: 'Monday', slot: 'morning', products: ['coffee beans', 'tea bags', 'oat milk', 'hand soap'], quantities: [6, 3, 9, 63], whens: ['Monday morning', 'Monday afternoon', 'Tuesday morning', 'Friday morning'] },
+  { text: "Kev here from the depot. Boss wants cups, the paper ones, 40 boxes. Actually he just shouted 'half that'. Thursday, but not before noon as nobody is in.", product: 'paper cups', quantity: 20, day: 'Thursday', slot: 'afternoon', products: ['printer paper', 'paper cups', 'coffee beans', 'hand soap'], quantities: [40, 20, 80, 12], whens: ['Thursday morning', 'Thursday afternoon', 'Friday afternoon', 'Wednesday afternoon'] },
+  { text: 'We normally get 5 boxes of coffee beans every Tuesday morning. This week only, can you bring it a day earlier and add two more boxes? Same time of day.', product: 'coffee beans', quantity: 7, day: 'Monday', slot: 'morning', products: ['coffee beans', 'tea bags', 'oat milk', 'paper cups'], quantities: [5, 2, 7, 10], whens: ['Tuesday morning', 'Monday morning', 'Wednesday morning', 'Monday afternoon'] },
+  { text: 'Hand soap please!! 15 boxes. NOT Friday like I said on the phone, the office is shut. The day before, as late in the day as you can manage.', product: 'hand soap', quantity: 15, day: 'Thursday', slot: 'afternoon', products: ['hand soap', 'oat milk', 'printer paper', 'tea bags'], quantities: [15, 50, 5, 14], whens: ['Friday afternoon', 'Thursday morning', 'Thursday afternoon', 'Wednesday afternoon'] },
+  { text: 'Quick one. Paper for the printers, three boxes per floor and we have six floors. Wednesday morning suits. Oh, and no oat milk this week thanks.', product: 'printer paper', quantity: 18, day: 'Wednesday', slot: 'morning', products: ['oat milk', 'paper cups', 'printer paper', 'hand soap'], quantities: [3, 6, 9, 18], whens: ['Wednesday morning', 'Wednesday afternoon', 'Tuesday morning', 'Thursday morning'] },
+  { text: 'Sorry for the muddle. My colleague asked you for 25 boxes of tea bags for Tuesday afternoon. She meant oat milk. Everything else she said is right.', product: 'oat milk', quantity: 25, day: 'Tuesday', slot: 'afternoon', products: ['tea bags', 'oat milk', 'coffee beans', 'hand soap'], quantities: [25, 2, 52, 15], whens: ['Tuesday morning', 'Tuesday afternoon', 'Thursday afternoon', 'Monday afternoon'] },
+  { text: 'Could we get coffee beans, a box for each weekday, delivered in one go at the start of the week? Morning is no good, we open at 1.', product: 'coffee beans', quantity: 5, day: 'Monday', slot: 'afternoon', products: ['coffee beans', 'tea bags', 'paper cups', 'printer paper'], quantities: [1, 5, 7, 2], whens: ['Monday morning', 'Monday afternoon', 'Friday afternoon', 'Tuesday afternoon'] },
+  { text: "Order for the cafe: paper cups x 30. Wait, the lids come separately don't they, forget lids. Cups only. Deliver the last working day of the week, 9am sharp.", product: 'paper cups', quantity: 30, day: 'Friday', slot: 'morning', products: ['paper cups', 'printer paper', 'tea bags', 'oat milk'], quantities: [30, 9, 13, 3], whens: ['Friday morning', 'Friday afternoon', 'Monday morning', 'Thursday morning'] },
+  { text: 'We have 4 boxes of hand soap left and need 10 in the cupboard by Wednesday lunchtime, so just send the difference. Wednesday before 12 please.', product: 'hand soap', quantity: 6, day: 'Wednesday', slot: 'morning', products: ['hand soap', 'paper cups', 'coffee beans', 'oat milk'], quantities: [4, 10, 6, 14], whens: ['Wednesday morning', 'Wednesday afternoon', 'Tuesday afternoon', 'Thursday morning'] },
+  { text: 'Tea bags, 2 dozen boxes. Tuesday. I will be out until about half one so any time after that works.', product: 'tea bags', quantity: 24, day: 'Tuesday', slot: 'afternoon', products: ['tea bags', 'coffee beans', 'oat milk', 'printer paper'], quantities: [2, 12, 24, 14], whens: ['Tuesday morning', 'Tuesday afternoon', 'Wednesday afternoon', 'Monday afternoon'] },
+];
+
+function deal(): { id: number; text: string; products: string[]; quantities: number[]; whens: string[] }[] {
+  const ids = ROUNDS.map((_, i) => i);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return ids.slice(0, 3).map((id) => {
+    const r = ROUNDS[id];
+    return { id, text: r.text, products: r.products, quantities: r.quantities, whens: r.whens };
+  });
+}
+
+async function race(request: Request, env: Env, headers: Record<string, string>): Promise<Response> {
+  let id = -1;
+  try {
+    id = Number(((await request.json()) as { id?: unknown }).id);
+  } catch {
+    return json({ error: 'bad_request' }, 400, headers);
+  }
+  const round = ROUNDS[id];
+  if (!Number.isInteger(id) || !round) return json({ error: 'bad_request' }, 400, headers);
+
+  const day = new Date().toISOString().slice(0, 10);
+  const visitor = await hashIp(request.headers.get('CF-Connecting-IP') ?? 'unknown', day);
+  if (!(await bump(env.LIMITS, `rv:${visitor}`, Number(env.RACE_PER_VISITOR_DAILY_LIMIT)))) return json({ error: 'visitor_limit' }, 429, headers);
+  if (!(await bump(env.LIMITS, `rd:${day}`, Number(env.RACE_DAILY_LIMIT)))) return json({ error: 'daily_limit' }, 429, headers);
+
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 1, timeout: 45_000 });
+  const truth = { product: round.product, quantity: round.quantity, when: `${round.day} ${round.slot}` };
+  try {
+    const started = Date.now();
+    const bot = await ask<{ product: string; quantity: number; day: string; slot: string; reading: string }>(
+      client, env, READ_SYSTEM, READ_SCHEMA, `<message>\n${round.text}\n</message>`,
+    );
+    const ms = Date.now() - started;
+    const right = { product: bot.product === round.product, quantity: bot.quantity === round.quantity, when: bot.day === round.day && bot.slot === round.slot };
+    // Not atomic, so two reads finishing in the same instant can count as one.
+    const [n, ok] = await Promise.all([env.LIMITS.get('r:n'), env.LIMITS.get('r:ok')]);
+    const allRight = right.product && right.quantity && right.when;
+    await Promise.all([
+      env.LIMITS.put('r:n', String(Number(n ?? '0') + 1)),
+      allRight ? env.LIMITS.put('r:ok', String(Number(ok ?? '0') + 1)) : Promise.resolve(),
+    ]);
+    return json({ bot: { product: bot.product, quantity: bot.quantity, when: `${bot.day} ${bot.slot}`, reading: bot.reading }, right, truth, ms }, 200, headers);
+  } catch (error) {
+    return apiError(error, headers);
+  }
+}
+
 function cors(env: Env, origin: string | null): Record<string, string> {
   const allowed = env.ALLOWED_ORIGINS.split(',').map((s) => s.trim());
   const ok = origin && allowed.includes(origin) ? origin : allowed[0];
@@ -226,7 +297,8 @@ export default {
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     if (url.pathname === '/game/tally' && request.method === 'GET') return json({ totals: await tally(env.LIMITS) }, 200, headers);
-    const known = url.pathname === '/check' || url.pathname === '/game/play';
+    if (url.pathname === '/game/round' && request.method === 'GET') return json({ messages: deal() }, 200, headers);
+    const known = ['/check', '/game/play', '/game/race'].includes(url.pathname);
     if (!known || request.method !== 'POST') return json({ error: 'not_found' }, 404, headers);
 
     // Browsers always send Origin on cross-site POSTs. Refuse anything else, so the
@@ -234,6 +306,7 @@ export default {
     const allowed = env.ALLOWED_ORIGINS.split(',').map((s) => s.trim());
     if (!origin || !allowed.includes(origin)) return json({ error: 'forbidden' }, 403, headers);
     if (url.pathname === '/game/play') return play(request, env, headers);
+    if (url.pathname === '/game/race') return race(request, env, headers);
 
     let task = '';
     try {
