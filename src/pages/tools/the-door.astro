@@ -1,0 +1,261 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { faqSchema } from '../../data/schema';
+import { site, cta } from '../../data/site';
+const base = Astro.site!.href.replace(/\/$/, '');
+const url = `${base}/tools/the-door/`;
+const api = import.meta.env.PUBLIC_API_URL || site.api;
+const starters = ['a penguin', 'a toaster', 'the Moon', 'a coin', 'a strawberry', 'a bus'];
+const faqs = [
+  { q: 'How do I play The Door?', a: 'A bouncer has one secret rule about what gets in. Send anything you like to the door and see whether it gets in. When you think you know the rule, take the clipboard: five arrivals turn up and you decide who gets in. Get all five right and you have cracked it.' },
+  { q: 'How is the score worked out?', a: 'Your score is the number of things you sent to the door, plus three for every time you took the clipboard and got one wrong. Lower is better.' },
+  { q: 'Is the rule the same for everyone?', a: 'Yes. There is one rule a day, and everyone gets the same one. It changes at midnight UK time in winter and 1am in summer. Please do not spoil it when you share your score.' },
+  { q: 'Who decides what gets in?', a: 'Claude, an AI model made by Anthropic. It is given the rule and judges whatever you type, which is why you can send anything at all. The first person to send a particular thing each day is marked as the first.' },
+  { q: 'Can the bouncer be wrong?', a: 'Sometimes, on things that sit on the line. A folded newspaper might fit in a pocket or might not. Part of the skill is picking things that test the rule cleanly.' },
+  { q: 'Why is this on a consultancy website?', a: 'Because applying a written rule to whatever turns up is one of the most useful things AI does in a business: sorting emails, routing support requests, checking documents against a policy. The game is that job with a bouncer.' },
+];
+const schema = [
+  {
+    '@type': 'WebApplication',
+    name: 'The Door',
+    url,
+    description: 'A free daily game: work out a bouncer\'s secret rule by sending things to the door.',
+    applicationCategory: 'GameApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+    author: { '@id': `${base}/#person` },
+  },
+  faqSchema(faqs),
+];
+---
+<Base
+  title="The Door: A Daily Game Against an AI Bouncer"
+  description="A free daily puzzle. The bouncer has one secret rule. Send anything to the door, see what gets in, and work out the rule in as few tries as you can."
+  crumbs={[{ name: 'The Door', href: '/tools/the-door/' }]}
+  schema={schema}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>The Door</span></nav>
+      <h1>The Door <span id="num"></span></h1>
+      <p class="lede">The bouncer has one secret rule about what gets in. Send anything to the door. Work out the rule.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="race door" id="door" data-api={api}>
+        <div id="probe">
+          <form class="door-form" id="send">
+            <input id="thing" maxlength="40" autocomplete="off" autocapitalize="off" placeholder="a penguin" aria-label="Something to send to the door" />
+            <button class="btn" type="submit" id="knock">Send to the door</button>
+          </form>
+          <div class="calc-presets door-starters" id="starters">
+            {starters.map((s) => <button type="button" data-thing={s}>{s}</button>)}
+          </div>
+          <p class="door-line" id="line" aria-live="polite">Tap one of those, or type anything you like.</p>
+          <div class="door-lists">
+            <div><h2>Got in</h2><ul id="ins"></ul></div>
+            <div><h2>Turned away</h2><ul id="outs"></ul></div>
+          </div>
+          <div class="door-foot">
+            <span id="score">Score: 0</span>
+            <button class="btn" type="button" id="take" disabled>I know the rule: take the clipboard</button>
+            <button class="door-link" type="button" id="giveup">Give up and see the rule</button>
+          </div>
+        </div>
+
+        <div id="clip" hidden aria-live="polite">
+          <p class="door-step" id="clipStep"></p>
+          <p class="door-arrival" id="arrival"></p>
+          <div class="door-choice">
+            <button class="btn" type="button" id="letIn">Let in</button>
+            <button class="btn ghost" type="button" id="turnAway">Turn away</button>
+          </div>
+          <p class="muted">Get all five right to crack the door. A mistake adds 3 to your score.</p>
+        </div>
+
+        <div class="calc-out check-out" id="done" hidden aria-live="polite">
+          <div class="calc-big">
+            <span class="calc-label" id="rKicker"></span>
+            <strong id="rRule"></strong>
+            <span class="calc-sub" id="rScore"></span>
+          </div>
+          <p class="calc-verdict" id="rSquares"></p>
+          <div class="brief-actions">
+            <button class="btn" type="button" id="share">Copy my result</button>
+            <a class="btn" href="/tools/beat-the-bot/">Play Beat the bot</a>
+          </div>
+          <p class="muted calc-note" id="rNote"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <h2>What the bouncer does for a living</h2>
+      <div class="prose">
+        <p>The bouncer is an AI model with one written rule. Whatever you send, it applies the rule and gives an answer in a couple of seconds. It has never seen your list of things in advance.</p>
+        <p><strong>Businesses have doors too.</strong> Which emails need a reply today. Which support requests go to which team. Which expense claims break the policy. Each one is a rule applied to whatever turns up.</p>
+        <p><strong>The edge cases are the real work.</strong> Things on the line are where the bouncer hesitates, and it is the same in a business. A good system sends those to a person.</p>
+        <p>If your team spends its day sorting things by rules, <a href="/tools/can-ai-do-this/">check whether the task suits AI</a>, or <a href={cta.href}>talk to me about it</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split"><h2>Questions</h2><Faq items={faqs} /></div>
+  </section>
+
+  <script>
+    type Try = { thing: string; verdict: 'in' | 'out'; first: boolean };
+    type State = { tries: Try[]; fails: number; solved: boolean; gaveUp: boolean; rule: string };
+    const root = document.getElementById('door')!;
+    const api = root.dataset.api!;
+    const $ = (id: string) => document.getElementById(id)!;
+    const input = $('thing') as HTMLInputElement;
+    const panes = ['probe', 'clip', 'done'];
+    const show = (id: string) => panes.forEach((p) => ($(p).hidden = p !== id));
+    const post = (path: string, body: unknown) => fetch(`${api}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const errors: Record<string, string> = {
+      too_short: 'Send the bouncer a thing, at least two letters long.',
+      too_long: 'Too long. Keep it under 40 characters.',
+      visitor_limit: 'The bouncer has seen enough from you today. Come back tomorrow.',
+      daily_limit: 'The door is closed for today. Come back tomorrow.',
+    };
+
+    let day = '';
+    let n = 0;
+    let state: State = { tries: [], fails: 0, solved: false, gaveUp: false, rule: '' };
+    let busy = false;
+    const save = () => localStorage.setItem(`door-${day}`, JSON.stringify(state));
+    const score = () => state.tries.length + state.fails * 3;
+
+    const render = () => {
+      const li = (t: Try) => {
+        const el = document.createElement('li');
+        el.textContent = t.thing;
+        if (t.first) {
+          const s = document.createElement('small');
+          s.textContent = ' first today';
+          el.append(s);
+        }
+        return el;
+      };
+      $('ins').replaceChildren(...state.tries.filter((t) => t.verdict === 'in').map(li));
+      $('outs').replaceChildren(...state.tries.filter((t) => t.verdict === 'out').map(li));
+      $('score').textContent = `Score: ${score()}`;
+      ($('take') as HTMLButtonElement).disabled = state.tries.length < 1;
+      document.querySelectorAll<HTMLButtonElement>('#starters button').forEach((b) => (b.hidden = state.tries.some((t) => t.thing === b.dataset.thing)));
+    };
+
+    const finish = (solvedCount?: number) => {
+      const squares = state.tries.map((t) => (t.verdict === 'in' ? '🟩' : '🟥')).join('') + '❌'.repeat(state.fails);
+      $('rKicker').textContent = state.solved ? 'You cracked the door. The rule was' : 'The rule was';
+      $('rRule').textContent = state.rule;
+      $('rScore').textContent = state.solved ? `Score: ${score()}. ${state.tries.length} sent to the door, ${state.fails} clipboard ${state.fails === 1 ? 'mistake' : 'mistakes'}.` : 'No score today. There is a new rule tomorrow.';
+      $('rSquares').textContent = squares;
+      $('rNote').textContent = (solvedCount ? `${solvedCount.toLocaleString('en-GB')} ${solvedCount === 1 ? 'player has' : 'players have'} cracked today's door. ` : '') + 'Keep the rule to yourself. A new one arrives tomorrow.';
+      ($('share') as HTMLElement).hidden = !state.solved;
+      root.dataset.share = `The Door #${n}: cracked it with a score of ${score()}\n${squares}\nhttps://danprice.uk/tools/the-door/`;
+      show('done');
+    };
+
+    const send = async (thing: string) => {
+      thing = thing.trim().replace(/\s+/g, ' ');
+      if (busy || !thing) return;
+      if (state.tries.some((t) => t.thing.toLowerCase() === thing.toLowerCase())) return void ($('line').textContent = 'You have already sent that one.');
+      busy = true;
+      $('line').textContent = `The bouncer looks at ${thing}.`;
+      try {
+        const res = await post('/door/try', { thing });
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.error);
+        if (d.verdict === 'not_a_thing') {
+          $('line').textContent = `"${d.line}" That one does not count.`;
+        } else {
+          state.tries.push({ thing, verdict: d.verdict, first: !!d.first });
+          save();
+          render();
+          $('line').textContent = `${d.verdict === 'in' ? 'In.' : 'Out.'} "${d.line}"`;
+          $('line').dataset.v = d.verdict;
+        }
+        input.value = '';
+      } catch (e) {
+        $('line').textContent = errors[(e as Error).message] ?? 'The bouncer is not answering. Try again in a minute.';
+      } finally {
+        busy = false;
+      }
+    };
+    $('send').addEventListener('submit', (e) => {
+      e.preventDefault();
+      send(input.value);
+    });
+    document.querySelectorAll<HTMLButtonElement>('#starters button').forEach((b) => b.addEventListener('click', () => send(b.dataset.thing!)));
+
+    $('take').addEventListener('click', async () => {
+      try {
+        const { ids, items } = await (await fetch(`${api}/door/arrivals?attempt=${state.fails}`)).json();
+        const answers: boolean[] = [];
+        const step = () => {
+          $('clipStep').textContent = `Arrival ${answers.length + 1} of 5`;
+          $('arrival').textContent = items[answers.length];
+        };
+        const choose = async (letIn: boolean) => {
+          answers.push(letIn);
+          if (answers.length < 5) return step();
+          const d = await (await post('/door/test', { ids, answers })).json();
+          if (d.pass) {
+            state.solved = true;
+            state.rule = d.rule;
+            save();
+            return finish(d.solved);
+          }
+          state.fails++;
+          save();
+          render();
+          $('line').textContent = `You got ${d.right} of 5. The bouncer takes the clipboard back. That adds 3 to your score.`;
+          delete $('line').dataset.v;
+          show('probe');
+        };
+        $('letIn').onclick = () => choose(true);
+        $('turnAway').onclick = () => choose(false);
+        step();
+        show('clip');
+      } catch {
+        $('line').textContent = 'The clipboard is missing. Try again in a minute.';
+      }
+    });
+
+    $('giveup').addEventListener('click', async () => {
+      try {
+        state.rule = (await (await fetch(`${api}/door/reveal`)).json()).rule;
+        state.gaveUp = true;
+        save();
+        finish();
+      } catch {
+        $('line').textContent = 'The bouncer is not answering. Try again in a minute.';
+      }
+    });
+    $('share').addEventListener('click', async (e) => {
+      await navigator.clipboard.writeText(root.dataset.share!);
+      const b = e.currentTarget as HTMLButtonElement;
+      b.textContent = 'Copied';
+      setTimeout(() => (b.textContent = 'Copy my result'), 1500);
+    });
+
+    fetch(`${api}/door/today`).then((r) => r.json()).then((d) => {
+      day = d.day;
+      n = d.n;
+      $('num').textContent = `#${n}`;
+      try {
+        const saved = JSON.parse(localStorage.getItem(`door-${day}`) ?? 'null');
+        if (saved) state = saved;
+      } catch {}
+      render();
+      if (state.solved || state.gaveUp) finish(d.solved);
+    }).catch(() => ($('line').textContent = 'The door is not open right now. Try again in a few minutes.'));
+  </script>
+</Base>
