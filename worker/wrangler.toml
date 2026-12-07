@@ -18,7 +18,7 @@ ALLOWED_ORIGINS = "https://danprice.uk,http://localhost:4388"
 # then paste the id it prints below.
 [[kv_namespaces]]
 binding = "LIMITS"
-id = "REPLACE_WITH_KV_ID"
+id = "97397d849d9c490ba65b80cdfe7d2acc"
 
 # The AI key is a secret, never stored in this file. Set once with:
 #   npx wrangler secret put ANTHROPIC_API_KEY
