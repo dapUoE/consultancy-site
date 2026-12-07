@@ -1,0 +1,146 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import { faqSchema } from '../../data/schema';
+import { site } from '../../data/site';
+const base = Astro.site!.href.replace(/\/$/, '');
+const url = `${base}/tools/project-brief-builder/`;
+const faqs = [
+  { q: 'What is a project brief?', a: 'A short document that tells a supplier what you want and why: the problem, who it affects, what a good result looks like, and your limits on time and money. One page is enough for a first conversation.' },
+  { q: 'Why write a brief before talking to a consultant or developer?', a: 'Because it makes quotes comparable. If three suppliers each hear a different description, you get three prices for three different jobs.' },
+  { q: 'Should I put my budget in the brief?', a: 'A range helps. It tells a supplier whether to propose a quick fix or a full build, and saves you both from a proposal that was never affordable. You can leave it out if you prefer.' },
+  { q: 'Do I need to know what technology I want?', a: 'No. Describe the problem and the result you want. Choosing the technology is the supplier\'s job, and a good one will explain the choice.' },
+  { q: 'What happens to what I type here?', a: 'Nothing leaves your browser unless you press the button to email it. The page does not store or send your answers.' },
+];
+const schema = [
+  {
+    '@type': 'WebApplication',
+    name: 'Project brief builder',
+    url,
+    description: 'Free tool that turns a few answers into a one-page brief for an AI, automation, app or website project.',
+    applicationCategory: 'BusinessApplication',
+    operatingSystem: 'Any',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'GBP' },
+    author: { '@id': `${base}/#person` },
+  },
+  faqSchema(faqs),
+];
+---
+<Base
+  title="Project Brief Builder for AI and Software Projects"
+  description="Free tool: answer a few questions and get a clear one-page brief for an AI, automation, app or website project, ready to send to any supplier."
+  crumbs={[{ name: 'Project brief builder', href: '/tools/project-brief-builder/' }]}
+  schema={schema}
+>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Project brief builder</span></nav>
+      <h1>Project brief builder</h1>
+      <p class="lede">Answer a few questions and get a one-page brief for an AI, automation, app or website project. Send it to me, or to anyone else you are asking for a quote.</p>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap calc">
+      <form class="form calc-form" id="brief" data-to={site.email} onsubmit="return false">
+        <label>Your business, in a sentence <input name="business" placeholder="A 12-person lettings agency in Leeds" /></label>
+        <label>What kind of project is it?
+          <select name="kind">
+            <option>Not sure yet</option>
+            <option>Advice on where AI would help</option>
+            <option>Automating a task</option>
+            <option>A custom AI tool</option>
+            <option>A web app</option>
+            <option>A mobile app</option>
+            <option>A website</option>
+          </select>
+        </label>
+        <label>What is the problem, or the idea? <textarea name="problem" placeholder="Every new tenancy means retyping the same details into four systems."></textarea></label>
+        <label>Who deals with it today, and how often? <textarea name="today" placeholder="Two administrators, around 30 times a week, about 20 minutes each."></textarea></label>
+        <label>What would a good result look like? <textarea name="result" placeholder="Details entered once. Everything else filled in and checked by a person."></textarea></label>
+        <label>Software and systems involved <input name="systems" placeholder="Outlook, Xero, a lettings CRM, spreadsheets" /></label>
+        <label>Anything that must not go wrong <input name="risks" placeholder="Client data must stay in the UK" /></label>
+        <label>When do you need it?
+          <select name="when">
+            <option>No fixed date</option>
+            <option>Within a month</option>
+            <option>Within three months</option>
+            <option>Within six months</option>
+          </select>
+        </label>
+        <label>Budget
+          <select name="budget">
+            <option>Not decided</option>
+            <option>Under £2,000</option>
+            <option>£2,000 to £5,000</option>
+            <option>£5,000 to £15,000</option>
+            <option>£15,000 to £50,000</option>
+            <option>Over £50,000</option>
+          </select>
+        </label>
+        <label>Your name <input name="name" autocomplete="name" /></label>
+      </form>
+
+      <div class="brief-out">
+        <span class="calc-label">Your brief</span>
+        <pre id="briefText" aria-live="polite"></pre>
+        <div class="brief-actions">
+          <button class="btn" type="button" id="briefSend">Email it to Dan</button>
+          <button class="btn ghost" type="button" id="briefCopy">Copy the text</button>
+        </div>
+        <p class="muted calc-note">Runs in your browser. Nothing is sent unless you press the email button, which opens your own email app.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split">
+      <h2>What makes a good brief</h2>
+      <div class="prose">
+        <p><strong>Describe the problem, not the solution.</strong> "We retype every order into three systems" gets you better proposals than "we need an AI agent". The supplier may know a simpler fix.</p>
+        <p><strong>Put numbers on it.</strong> How many people, how often, how long each time. Numbers let a supplier size the job and let you judge whether the price is worth paying. The <a href="/tools/automation-savings-calculator/">automation savings calculator</a> turns those numbers into a yearly cost.</p>
+        <p><strong>Say what good looks like.</strong> One or two sentences on the result you want is enough. It gives both sides a test for whether the project worked.</p>
+        <p><strong>Name what must not go wrong.</strong> Data that has to stay private, a system that cannot be offline, a deadline that cannot move. These change the design and the price more than anything else.</p>
+        <p><strong>Send the same brief to everyone.</strong> Then the quotes you get back are for the same job, and you can compare them. For help choosing who to send it to, see <a href="/guides/ai-consultant-agency-or-freelancer/">AI consultant, agency or freelancer</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap split"><h2>Questions</h2><Faq items={faqs} /></div>
+  </section>
+
+  <script>
+    const form = document.getElementById('brief') as HTMLFormElement;
+    const out = document.getElementById('briefText')!;
+    const v = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement).value || '').trim();
+    const build = () => {
+      const rows: [string, string][] = [
+        ['Business', v('business')],
+        ['Type of project', v('kind')],
+        ['The problem or idea', v('problem')],
+        ['How it is handled today', v('today')],
+        ['What a good result looks like', v('result')],
+        ['Systems involved', v('systems')],
+        ['Must not go wrong', v('risks')],
+        ['Timing', v('when')],
+        ['Budget', v('budget')],
+        ['Contact', v('name')],
+      ];
+      return 'PROJECT BRIEF\n\n' + rows.map(([k, val]) => `${k}\n${val || 'Not answered yet'}`).join('\n\n');
+    };
+    const render = () => (out.textContent = build());
+    form.addEventListener('input', render);
+    render();
+    document.getElementById('briefCopy')!.addEventListener('click', async (e) => {
+      await navigator.clipboard.writeText(build());
+      const b = e.currentTarget as HTMLButtonElement;
+      b.textContent = 'Copied';
+      setTimeout(() => (b.textContent = 'Copy the text'), 1500);
+    });
+    document.getElementById('briefSend')!.addEventListener('click', () => {
+      const subject = `Project brief${v('business') ? `: ${v('business')}` : ''}`;
+      location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(build())}`;
+    });
+  </script>
+</Base>

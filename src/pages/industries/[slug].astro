@@ -46,7 +46,7 @@ const schema = {
   </section>
   <section class="section" style="padding-top:0">
     <div class="wrap">
-      <div class="sec-head"><h2>What AI can take on</h2></div>
+      <div class="sec-head"><h2>{i.usesTitle ?? 'What AI can take on'}</h2></div>
       <div class="defs">{i.uses.map((u) => <div><h3>{u.name}</h3><p>{u.text}</p></div>)}</div>
       <div class="note"><h3>What I have already built</h3><p>{i.proof}</p></div>
     </div>

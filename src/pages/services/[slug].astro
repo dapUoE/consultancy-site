@@ -1,4 +1,5 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import WorkCard from '../../components/WorkCard.astro';
 import Faq from '../../components/Faq.astro';
@@ -11,6 +12,7 @@ export function getStaticPaths() {
   return services.map((s) => ({ params: { slug: s.slug }, props: { s } }));
 }
 const { s } = Astro.props;
+const guides = (await getCollection('guides')).filter((g) => g.data.service === s.slug);
 const base = Astro.site!.href.replace(/\/$/, '');
 const related = s.work.map(getWork);
 const others = services.filter((o) => o.slug !== s.slug);
@@ -62,6 +64,7 @@ const serviceSchema = {
         {s.steps.map((st) => <li><h3>{st.name}</h3><p>{st.text}</p></li>)}
       </ol>
       <div class="note" style="margin-top:3rem"><h3>A straight answer</h3><p>{s.honest}</p></div>
+      {guides.length > 0 && <p style="margin-top:1.5rem">Related guides: {guides.map((g, n) => <>{n > 0 && ', '}<a href={`/guides/${g.id}/`}>{g.data.title}</a></>)}</p>}
       {s.slug === 'ai-automation' && <p style="margin-top:1.5rem">Not sure a task is worth automating? Try the free <a href="/tools/automation-savings-calculator/">automation savings calculator</a>.</p>}
     </div>
   </section>

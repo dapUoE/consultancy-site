@@ -267,6 +267,18 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .calc-out .calc-note { color: #fff; opacity: 0.8; font-size: 0.92rem; margin: 1rem 0 0; }
 @media (max-width: 860px) { .calc { grid-template-columns: 1fr; } .calc-out { position: static; } }
 
+.brief-out { position: sticky; top: 1.5rem; background: #e9ecff; padding: clamp(1.4rem, 3vw, 2.2rem); }
+.brief-out .calc-label { opacity: 1; color: #5b6090; }
+.brief-out pre { font: inherit; font-size: 1rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.8rem 0 1.4rem; max-height: 62svh; overflow: auto; }
+.brief-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.brief-actions .btn { cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.btn.ghost::after { content: none; }
+.btn.ghost:hover { background: var(--ink); color: #fff; }
+.brief-out .calc-note { color: var(--ink-2); opacity: 1; font-size: 0.92rem; margin: 1rem 0 0; }
+.form ::placeholder { color: var(--ink-3); opacity: 1; }
+@media (max-width: 860px) { .brief-out { position: static; } .brief-out pre { max-height: none; } }
+
 /* guides */
 .guide-list h2, .guide-list h3 { font-size: clamp(1.5rem, 2.6vw, 2.3rem) !important; line-height: 1.05; }
 .guide-head h1 { font-size: clamp(2.2rem, 5.2vw, 4.6rem); max-width: 16em; }

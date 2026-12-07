@@ -2,6 +2,8 @@ import type { Faq } from './services';
 export type Industry = {
   slug: string;
   name: string;
+  footLabel?: string;
+  usesTitle?: string;
   title: string;
   metaDescription: string;
   h1: string;
@@ -71,6 +73,66 @@ export const industries: Industry[] = [
       { q: 'Will directors actually use it?', a: 'They do when it fits how they already work. The proposal generator at Morphose is used by directors with no technical background, through a plain conversation.' },
       { q: 'Does AI replace analysts?', a: 'No. It removes the copying, formatting and first-pass screening, so that analysts spend their time on judgement and on checking the output.' },
       { q: 'Do you understand how regulated firms work?', a: 'I have worked with an M&A advisory firm, so I have seen how carefully client information and communications have to be handled. I am not a compliance adviser, and anything touching regulated communications should be reviewed by yours.' },
+    ],
+  },
+  {
+    slug: 'event-organisers',
+    name: 'Event organisers',
+    title: 'AI for Event Organisers and Networking Communities',
+    metaDescription:
+      'AI and apps for event organisers: attendee matching, join codes, check-in and who-to-meet shortlists, from the co-founder and developer of Linktwos.',
+    h1: 'AI for event organisers and networking communities',
+    lede: 'I build tools that tell each attendee who in the room they should meet, and handle joining and check-in, so an event produces introductions and not just a crowd.',
+    why: [
+      'People come to a networking event to meet two or three useful people. Most leave having talked to whoever stood nearest the coffee.',
+      'The organiser knows who is in the room and often knows who should meet. Making those introductions by hand does not scale past a few dozen people. Matching people on what they want and what they offer is a job software can do, if it asks the right questions first.',
+    ],
+    uses: [
+      { name: 'Attendee matching', text: 'A short AI chat learns what each person is looking for and what they can offer, then pairs complementary needs: someone raising with someone investing, someone hiring with someone looking.' },
+      { name: 'Who-to-meet shortlists', text: 'Each attendee gets a ranked list of people at this event worth finding, with the reason for each.' },
+      { name: 'Joining and check-in', text: 'Join codes and links for an event, and check-in on arrival, so the app knows who is actually in the room.' },
+      { name: 'Opt-in introductions', text: 'Both people agree before any message is sent, which keeps the experience comfortable for attendees.' },
+      { name: 'Your own app or web tool', text: 'The same ideas built into a community or membership product of your own, on iPhone, Android or the web.' },
+    ],
+    proof: 'I co-founded Linktwos and lead its product and engineering. It is a networking app with an AI matchmaker and event tools for organisers: join codes, check-in and a ranked shortlist of who to meet in the room. It went live on the App Store, Google Play and the web in November 2026.',
+    work: ['linktwos'],
+    services: ['mobile-app-development', 'custom-ai-development', 'web-app-development'],
+    faqs: [
+      { q: 'Do attendees have to download an app?', a: 'Not necessarily. Linktwos has a web app as well as iPhone and Android apps, so someone can join an event from a link in a browser.' },
+      { q: 'How does AI matching work?', a: 'Each person has a short conversation about who they want to meet and what they can offer. That becomes a structured profile, and people are paired where one person\'s need fits another\'s offer.' },
+      { q: 'What happens to attendee data?', a: 'It should be collected for the purpose of introductions and nothing else, with attendees opting in. I can set out exactly what is stored, where, and for how long before anything is built.' },
+      { q: 'Can I just use Linktwos for my event?', a: 'Yes. Linktwos has tools for organisers, and that is often the quickest route. If you need something specific to your community, I can build it.' },
+    ],
+  },
+  {
+    slug: 'service-businesses',
+    name: 'Service businesses that take bookings',
+    footLabel: 'Websites for service businesses',
+    usesTitle: 'What I can set up',
+    title: 'Websites and AI for Service Businesses That Take Bookings',
+    metaDescription:
+      'Websites, online booking and simple automation for consultants, tutors, clinics and other service businesses, from the developer of the Tinker Tailor site.',
+    h1: 'Websites and automation for service businesses that take bookings',
+    lede: 'For consultants, tutors, coaches, clinics and studios: a website you can edit yourself, online booking that works, and the routine admin handled by software.',
+    why: [
+      'In a small service business the owner is also the receptionist. Enquiries, bookings, reminders and follow-ups arrive in the gaps between clients, and each one is a few minutes that add up to hours a week.',
+      'Most of this does not need anything exotic. It needs a clear website, a booking system clients can use without phoning, and a few well-chosen automations around it.',
+    ],
+    uses: [
+      { name: 'A website you can edit', text: 'Built so that you can change any page yourself, without calling a developer.' },
+      { name: 'Online booking and payment', text: 'Clients pick a time and pay online. If you already have a booking system, it can be moved to a new site without breaking links clients have saved.' },
+      { name: 'Enquiry handling', text: 'Incoming questions sorted, with a drafted reply waiting for you to check and send.' },
+      { name: 'Reminders and follow-ups', text: 'Confirmation, reminder and thank-you messages sent at the right moment without you remembering to.' },
+      { name: 'Being found locally', text: 'Pages, titles and structure set up so that people searching for your service in your area can find you.' },
+    ],
+    proof: 'I designed and built the website for Tinker Tailor, a careers guidance consultancy that works with schools and families. The owner can edit every page herself, and the existing online booking system was moved to the new site with the old booking links redirected.',
+    work: ['tinker-tailor'],
+    services: ['website-design', 'ai-automation', 'ai-consultancy'],
+    faqs: [
+      { q: 'Do I need AI at all?', a: 'Often not at first. A clear website and working online booking usually come before anything else. I will say so if that is all you need.' },
+      { q: 'Can I keep my current booking system?', a: 'Usually yes. For Tinker Tailor the existing booking system was moved to the new site, and old booking links were redirected so that nothing a client had saved stopped working.' },
+      { q: 'Will I be able to update the site myself?', a: 'Yes. That is a requirement, not an extra. You get a short walkthrough and written notes.' },
+      { q: 'How much does a website cost?', a: 'It depends on the number of pages and whether booking or payment is involved. I give a fixed price in writing before any work starts.' },
     ],
   },
 ];
