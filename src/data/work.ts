@@ -22,6 +22,44 @@ export type Work = {
 
 export const work: Work[] = [
   {
+    slug: 'morphose',
+    name: 'Morphose Capital Partners',
+    kind: 'Website rebuild and internal AI tooling',
+    role: 'Website rebuild, automation and tooling',
+    year: '2024 to 2026',
+    url: 'https://www.morphose.co.uk',
+    urlLabel: 'morphose.co.uk',
+    stat: '£3,000 a year',
+    statLabel: 'Saved by rebuilding the firm\'s website in-house',
+    summary:
+      'A London M&A and fundraising advisory firm. I rebuilt the website on a modern stack, automated internal reporting and built a tool that lets directors produce house-style proposals.',
+    title: 'Morphose: Website Rebuild and AI Proposal Tool',
+    metaDescription:
+      'Work for Morphose Capital Partners, a London M&A advisory firm: a website rebuild that saves £3,000 a year and an AI proposal generator.',
+    problem: [
+      'Morphose Capital Partners advises on M&A and fundraising from London. Its website was costly to run and hard for the team to update.',
+      'Internally, recurring reports and client proposals took senior people time that was better spent on deals.',
+    ],
+    built: [
+      'A full rebuild of morphose.co.uk in Next.js with a Postgres database and an admin area, so the team can publish articles and sector pages themselves.',
+      'An SEO and security pass: correct canonical URLs, a sitemap that matches the live pages, and removal of leftover setup routes.',
+      'Automation of internal reporting.',
+      'A proposal generator built on Claude: a director describes the company in conversation and the tool produces a finished proposal PDF in the house style.',
+    ],
+    outcome: [
+      'The rebuild saves the firm £3,000 a year in running costs.',
+      'Directors with no technical background can start a company profile and generate a proposal without help.',
+    ],
+    facts: [
+      { label: 'Annual saving', value: '£3,000' },
+      { label: 'Sector', value: 'M&A advisory' },
+      { label: 'Period', value: '2024 to 2026' },
+    ],
+    stack: ['Next.js', 'Prisma', 'Postgres', 'Vercel', 'Claude'],
+    services: ['ai-automation', 'website-design', 'ai-consultancy'],
+    featured: true,
+  },
+  {
     slug: 'linktwos',
     name: 'Linktwos',
     kind: 'Mobile and web app with an AI matchmaker',
@@ -99,44 +137,6 @@ export const work: Work[] = [
     ],
     stack: ['Next.js', 'Postgres', 'Claude API', 'TfL network data', 'Stripe', 'Railway'],
     services: ['custom-ai-development', 'web-app-development', 'ai-automation'],
-    featured: true,
-  },
-  {
-    slug: 'morphose',
-    name: 'Morphose Capital Partners',
-    kind: 'Website rebuild and internal AI tooling',
-    role: 'Website rebuild, automation and tooling',
-    year: '2024 to 2026',
-    url: 'https://www.morphose.co.uk',
-    urlLabel: 'morphose.co.uk',
-    stat: '£3,000 a year',
-    statLabel: 'Saved by rebuilding the firm\'s website in-house',
-    summary:
-      'A London M&A and fundraising advisory firm. I rebuilt the website on a modern stack, automated internal reporting and built a tool that lets directors produce house-style proposals.',
-    title: 'Morphose: Website Rebuild and AI Proposal Tool',
-    metaDescription:
-      'Work for Morphose Capital Partners, a London M&A advisory firm: a website rebuild that saves £3,000 a year and an AI proposal generator.',
-    problem: [
-      'Morphose Capital Partners advises on M&A and fundraising from London. Its website was costly to run and hard for the team to update.',
-      'Internally, recurring reports and client proposals took senior people time that was better spent on deals.',
-    ],
-    built: [
-      'A full rebuild of morphose.co.uk in Next.js with a Postgres database and an admin area, so the team can publish articles and sector pages themselves.',
-      'An SEO and security pass: correct canonical URLs, a sitemap that matches the live pages, and removal of leftover setup routes.',
-      'Automation of internal reporting.',
-      'A proposal generator built on Claude: a director describes the company in conversation and the tool produces a finished proposal PDF in the house style.',
-    ],
-    outcome: [
-      'The rebuild saves the firm £3,000 a year in running costs.',
-      'Directors with no technical background can start a company profile and generate a proposal without help.',
-    ],
-    facts: [
-      { label: 'Annual saving', value: '£3,000' },
-      { label: 'Sector', value: 'M&A advisory' },
-      { label: 'Period', value: '2024 to 2026' },
-    ],
-    stack: ['Next.js', 'Prisma', 'Postgres', 'Vercel', 'Claude'],
-    services: ['ai-automation', 'website-design', 'ai-consultancy'],
     featured: true,
   },
   {
