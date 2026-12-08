@@ -109,7 +109,9 @@ const playStep = (i: number, at: number) => {
 };
 
 const tick = () => {
-  if (!ctx) return;
+  if (!ctx || ctx.state !== 'running') return;
+  // If the page stalled, carry on from now instead of playing the missed notes in a burst.
+  if (stepAt < ctx.currentTime - 0.05) stepAt = ctx.currentTime + 0.05;
   while (stepAt < ctx.currentTime + 0.25) {
     playStep(nextStep++, stepAt);
     stepAt += STEP;
@@ -118,10 +120,17 @@ const tick = () => {
 
 const startMusic = () => {
   if (timer || !ctx) return;
+  const w = window as Window & { __doorMusic?: number };
+  if (w.__doorMusic) clearInterval(w.__doorMusic);
   stepAt = ctx.currentTime + 0.08;
   timer = window.setInterval(tick, 60);
+  w.__doorMusic = timer;
+  chan?.postMessage('playing');
   tick();
 };
+// Only one tab plays at a time: the tab that started most recently wins.
+const chan = 'BroadcastChannel' in window ? new BroadcastChannel('door-music') : null;
+if (chan) chan.onmessage = () => stopMusic();
 const stopMusic = () => {
   clearInterval(timer);
   timer = 0;
