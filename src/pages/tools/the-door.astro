@@ -48,7 +48,7 @@ const schema = [
     <header class="hud">
       <a class="hud-home" href="/">danprice.uk</a>
       <h1>The Door <span id="num"></span></h1>
-      <span class="hud-score" id="score">Score 0</span>
+      <span class="hud-right"><button class="hud-sound" type="button" id="sound" aria-pressed="true">Sound on</button><span class="hud-score" id="score">Score 0</span></span>
     </header>
 
     <p class="bubble" id="line" aria-live="polite">I have one rule about what gets in. Send me anything and work it out.</p>
@@ -109,6 +109,7 @@ const schema = [
   </section>
 
   <script>
+    import { sfx, unlock, isMuted, setMuted } from '../../scripts/doorSound';
     type Try = { thing: string; verdict: 'in' | 'out'; first: boolean; emoji?: string };
     type State = { tries: Try[]; fails: number; solved: boolean; gaveUp: boolean; rule: string };
     const root = document.getElementById('door')!;
@@ -175,18 +176,23 @@ const schema = [
       scene('idle');
       void root.offsetWidth;
       scene('walk');
+      sfx('walk');
       await wait(950);
     };
     const letIn = async () => {
       scene('nod');
+      sfx('in');
       await wait(300);
+      sfx('door');
       await door(true);
       scene('enter');
       await wait(650);
+      sfx('door');
       await door(false);
     };
     const throwOut = async () => {
       scene('out');
+      sfx('out');
       await wait(1000);
     };
 
@@ -235,6 +241,7 @@ const schema = [
       ($('share') as HTMLElement).hidden = !state.solved;
       root.dataset.share = `The Door #${n}: cracked it with a score of ${score()}\n${squares}\nhttps://danprice.uk/tools/the-door/`;
       scene(state.solved ? 'win' : 'idle');
+      if (celebrate) sfx('win');
       say(state.solved ? 'Fair play. You are on the list for life.' : 'Fine. I will tell you.');
       await door(true);
       if (celebrate) {
@@ -252,6 +259,7 @@ const schema = [
       root.classList.add('busy');
       input.value = '';
       say(`Let me look at ${thing}.`);
+      sfx('send');
       const asked = post('/door/try', { thing }).then(async (res) => ({ ok: res.ok, d: await res.json() }));
       asked.catch(() => {});
       await walkUp('📦');
@@ -265,6 +273,7 @@ const schema = [
         } else {
           d.emoji = d.emoji || '❓';
           paint($('token') as HTMLCanvasElement, d.emoji);
+          sfx('reveal');
           await wait(450);
           const t: Try = { thing, verdict: d.verdict, first: !!d.first, emoji: d.emoji };
           state.tries.push(t);
@@ -277,6 +286,7 @@ const schema = [
         }
       } catch (e) {
         scene('idle');
+        sfx('buzz');
         say(errors[(e as Error).message] ?? 'I am not answering right now. Try again in a minute.');
       } finally {
         busy = false;
@@ -322,6 +332,7 @@ const schema = [
           save();
           render();
           scene('out');
+          sfx('fail');
           stamp(`${d.right} OF 5`, 'out');
           say(`${d.right} of 5. I will have my clipboard back. That adds 3 to your score.`);
           show('probe');
@@ -332,6 +343,7 @@ const schema = [
         $('turnAway').onclick = () => choose(false);
         say('Here. You work the door. Who gets in?');
         show('clip');
+        sfx('clip');
         step();
       } catch {
         say('The clipboard is missing. Try again in a minute.');
@@ -343,6 +355,7 @@ const schema = [
         state.rule = (await (await fetch(`${api}/door/reveal`)).json()).rule;
         state.gaveUp = true;
         save();
+        sfx('fail');
         finish();
       } catch {
         say('I am not answering right now. Try again in a minute.');
@@ -353,6 +366,22 @@ const schema = [
       const b = e.currentTarget as HTMLButtonElement;
       b.textContent = 'Copied';
       setTimeout(() => (b.textContent = 'Copy my result'), 1500);
+    });
+
+    const soundBtn = $('sound');
+    const showSound = () => {
+      soundBtn.textContent = isMuted() ? 'Sound off' : 'Sound on';
+      soundBtn.setAttribute('aria-pressed', String(!isMuted()));
+    };
+    showSound();
+    soundBtn.addEventListener('click', () => {
+      setMuted(!isMuted());
+      showSound();
+      sfx('click');
+    });
+    for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, unlock, { passive: true });
+    root.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button, a') && e.target !== soundBtn) sfx('click');
     });
 
     fetch(`${api}/door/today`).then((r) => r.json()).then((d) => {
