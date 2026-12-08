@@ -224,10 +224,10 @@ export const services: Service[] = [
       { name: 'Launch', text: 'Go live, redirects, Search Console set up and a short lesson in editing.' },
     ],
     honest: 'A new website does not rank overnight. I build the foundations properly and tell you what ongoing work, such as useful content and a Google Business Profile, will make the difference.',
-    work: ['morphose'],
+    work: ['tinker-tailor', 'morphose'],
     faqs: [
       { q: 'Will my website appear on Google?', a: 'I build every site so that Google can read and index it: one clear page per service, fast loading, correct titles and structured data, and a submitted sitemap. How high it ranks then depends on competition, content and time.' },
-      { q: 'Can I update the site myself?', a: 'Yes. I can build the site so that you can edit every page yourself. For sites that rarely change, a simpler build is faster and cheaper to run, and I make changes on request.' },
+      { q: 'Can I update the site myself?', a: 'Yes. The Tinker Tailor site is built so the owner can edit every page herself. For sites that rarely change, a simpler build is faster and cheaper to run, and I make changes on request.' },
       { q: 'Can you move my existing site without losing my search rankings?', a: 'That is the aim of a careful move: every old address redirected to its new equivalent, titles and content carried across, and Search Console checked after launch.' },
       { q: 'Do you provide hosting?', a: 'I set up hosting in your own account so that you stay in control of your site and domain. The Morphose rebuild cut that firm\'s running costs by £3,000 a year.' },
     ],

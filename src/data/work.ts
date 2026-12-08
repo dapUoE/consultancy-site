@@ -175,6 +175,42 @@ export const work: Work[] = [
     featured: true,
   },
   {
+    slug: 'tinker-tailor',
+    name: 'Tinker Tailor',
+    kind: 'Business website with online booking',
+    role: 'Design and build',
+    year: '2026',
+    url: 'https://tinker-tailor.co.uk',
+    urlLabel: 'tinker-tailor.co.uk',
+    stat: 'New site, same bookings',
+    statLabel: 'Redesign with the booking system moved across intact',
+    summary:
+      'A new website for a careers guidance consultancy that works with schools and families, with its online booking system moved over from the old site.',
+    title: 'Tinker Tailor: Website Redesign with Online Booking',
+    metaDescription:
+      'A redesigned WordPress website for Tinker Tailor, a careers guidance consultancy, with online booking migrated and old links redirected.',
+    problem: [
+      'Tinker Tailor gives careers guidance to schools and families. The old website no longer reflected the business, and the owner needed to be able to edit pages herself.',
+      'Clients book and pay for sessions online, so the booking system had to keep working throughout.',
+    ],
+    built: [
+      'A full redesign on WordPress using native blocks, so every page can be edited without a developer.',
+      'Real photography from the consultancy\'s own workshops in place of stock images.',
+      'The existing booking system moved to the new site, with the old booking links redirected so nothing a client had saved stopped working.',
+    ],
+    outcome: [
+      'The new site launched in September 2026 at tinker-tailor.co.uk, and online booking moved across in December 2026.',
+    ],
+    facts: [
+      { label: 'Launched', value: 'September 2026' },
+      { label: 'Platform', value: 'WordPress' },
+      { label: 'Sector', value: 'Careers guidance' },
+    ],
+    stack: ['WordPress', 'Amelia booking', 'Custom CSS and JavaScript'],
+    services: ['website-design'],
+    featured: true,
+  },
+  {
     slug: 'blockmediary',
     name: 'BlockMediary',
     kind: 'Escrow prototype for international trade',

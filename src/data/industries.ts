@@ -111,7 +111,7 @@ export const industries: Industry[] = [
     usesTitle: 'What I can set up',
     title: 'Websites and AI for Service Businesses That Take Bookings',
     metaDescription:
-      'Websites, online booking and simple automation for consultants, tutors, clinics and other service businesses.',
+      'Websites, online booking and simple automation for consultants, tutors, clinics and other service businesses, from the developer of the Tinker Tailor site.',
     h1: 'Websites and automation for service businesses that take bookings',
     lede: 'For consultants, tutors, coaches, clinics and studios: a website you can edit yourself, online booking that works, and the routine admin handled by software.',
     why: [
@@ -125,12 +125,12 @@ export const industries: Industry[] = [
       { name: 'Reminders and follow-ups', text: 'Confirmation, reminder and thank-you messages sent at the right moment without you remembering to.' },
       { name: 'Being found locally', text: 'Pages, titles and structure set up so that people searching for your service in your area can find you.' },
     ],
-    proof: 'I rebuilt the website for Morphose Capital Partners, a London advisory firm, with an admin area so the team can publish pages themselves. The rebuild saves the firm £3,000 a year in running costs.',
-    work: ['morphose'],
+    proof: 'I designed and built the website for Tinker Tailor, a careers guidance consultancy that works with schools and families. The owner can edit every page herself, and the existing online booking system was moved to the new site with the old booking links redirected.',
+    work: ['tinker-tailor'],
     services: ['website-design', 'ai-automation', 'ai-consultancy'],
     faqs: [
       { q: 'Do I need AI at all?', a: 'Often not at first. A clear website and working online booking usually come before anything else. I will say so if that is all you need.' },
-      { q: 'Can I keep my current booking system?', a: 'Usually yes. An existing booking system can be moved to a new site, with old booking links redirected so that nothing a client has saved stops working.' },
+      { q: 'Can I keep my current booking system?', a: 'Usually yes. For Tinker Tailor the existing booking system was moved to the new site, and old booking links were redirected so that nothing a client had saved stopped working.' },
       { q: 'Will I be able to update the site myself?', a: 'Yes. That is a requirement, not an extra. You get a short walkthrough and written notes.' },
       { q: 'How much does a website cost?', a: 'It depends on the number of pages and whether booking or payment is involved. I give a fixed price in writing before any work starts.' },
     ],
