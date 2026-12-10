@@ -13,6 +13,9 @@ interface Env {
   DOOR_DAILY_LIMIT: string;
   DOOR_PER_VISITOR_DAILY_LIMIT: string;
   LIMITS: KVNamespace;
+  MAIL: SendEmail;
+  CONTACT_TO: string;
+  CONTACT_FROM: string;
 }
 
 const MAX_TASK_CHARS = 1200;
@@ -405,6 +408,53 @@ async function doorGet(url: URL, env: Env, headers: Record<string, string>): Pro
   return json({ rule: door.rule }, 200, headers);
 }
 
+// Contact form. The enquiry is saved first, then emailed, so a failed email never loses it.
+const clean = (v: unknown, max: number) => (typeof v === 'string' ? v.replace(/[\r\n]+/g, ' ').trim().slice(0, max) : '');
+
+async function contact(request: Request, env: Env, headers: Record<string, string>): Promise<Response> {
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return json({ error: 'bad_request' }, 400, headers);
+  }
+  // A hidden field people never see. Software that fills in every field gets a quiet success.
+  if (typeof body.website === 'string' && body.website.trim()) return json({ ok: true }, 200, headers);
+
+  const name = clean(body.name, 100);
+  const email = clean(body.email, 200);
+  const business = clean(body.business, 120);
+  const service = clean(body.service, 80);
+  const message = typeof body.message === 'string' ? body.message.trim().slice(0, 4000) : '';
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 10) return json({ error: 'invalid' }, 400, headers);
+
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const who = await hashIp(request.headers.get('CF-Connecting-IP') ?? 'unknown', day);
+  if (!(await bump(env.LIMITS, `contact:${day}:${who}`, 5))) return json({ error: 'limit' }, 429, headers);
+  if (!(await bump(env.LIMITS, `contact:${day}`, 100))) return json({ error: 'limit' }, 429, headers);
+
+  const key = `enquiry:${now.toISOString()}:${crypto.randomUUID().slice(0, 8)}`;
+  const record = { at: now.toISOString(), name, email, business, service, message, emailed: false };
+  const keep = { expirationTtl: 60 * 60 * 24 * 90 };
+  await env.LIMITS.put(key, JSON.stringify(record), keep);
+
+  try {
+    await env.MAIL.send({
+      from: { name: 'danprice.uk enquiries', email: env.CONTACT_FROM },
+      to: env.CONTACT_TO,
+      replyTo: { name, email },
+      subject: `Enquiry: ${service || 'Not sure yet'} (${business || name})`,
+      text: `${message}\n\n${name}\n${business ? business + '\n' : ''}${email}\n\nSent from the contact form on danprice.uk. Reply to this email to answer ${name} directly.`,
+    });
+  } catch (error) {
+    console.error('contact email failed', key, error instanceof Error ? error.message : error);
+    return json({ error: 'send_failed' }, 502, headers);
+  }
+  await env.LIMITS.put(key, JSON.stringify({ ...record, emailed: true }), keep);
+  return json({ ok: true }, 200, headers);
+}
+
 function cors(env: Env, origin: string | null): Record<string, string> {
   const allowed = env.ALLOWED_ORIGINS.split(',').map((s) => s.trim());
   const ok = origin && allowed.includes(origin) ? origin : allowed[0];
@@ -447,13 +497,14 @@ export default {
     if (url.pathname === '/game/tally' && request.method === 'GET') return json({ totals: await tally(env.LIMITS) }, 200, headers);
     if (url.pathname === '/game/round' && request.method === 'GET') return json({ messages: deal() }, 200, headers);
     if (['/door/today', '/door/arrivals', '/door/reveal'].includes(url.pathname) && request.method === 'GET') return doorGet(url, env, headers);
-    const known = ['/check', '/game/play', '/game/race', '/door/try', '/door/test'].includes(url.pathname);
+    const known = ['/check', '/game/play', '/game/race', '/door/try', '/door/test', '/contact'].includes(url.pathname);
     if (!known || request.method !== 'POST') return json({ error: 'not_found' }, 404, headers);
 
     // Browsers always send Origin on cross-site POSTs. Refuse anything else, so the
     // endpoint cannot be used from other sites or simple scripts.
     const allowed = env.ALLOWED_ORIGINS.split(',').map((s) => s.trim());
     if (!origin || !allowed.includes(origin)) return json({ error: 'forbidden' }, 403, headers);
+    if (url.pathname === '/contact') return contact(request, env, headers);
     if (url.pathname === '/game/play') return play(request, env, headers);
     if (url.pathname === '/game/race') return race(request, env, headers);
     if (url.pathname === '/door/try') return doorTry(request, env, headers);

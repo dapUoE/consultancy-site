@@ -21,6 +21,10 @@ RACE_PER_VISITOR_DAILY_LIMIT = "45"
 DOOR_DAILY_LIMIT = "2000"
 DOOR_PER_VISITOR_DAILY_LIMIT = "60"
 ALLOWED_ORIGINS = "https://danprice.uk,http://localhost:4388"
+# Contact form: the address enquiry emails come from. Where they go is the
+# secret CONTACT_TO (npx wrangler secret put CONTACT_TO), which must be a
+# verified destination address in Cloudflare Email Routing.
+CONTACT_FROM = "enquiries@danprice.uk"
 
 # Counter store for the limits above. Create once with:
 #   npx wrangler kv namespace create LIMITS
@@ -31,3 +35,7 @@ id = "97397d849d9c490ba65b80cdfe7d2acc"
 
 # The AI key is a secret, never stored in this file. Set once with:
 #   npx wrangler secret put ANTHROPIC_API_KEY
+
+# Lets the Worker send the contact form's email to verified destination addresses.
+[[send_email]]
+name = "MAIL"

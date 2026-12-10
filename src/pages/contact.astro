@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { site } from '../data/site';
 import { services } from '../data/services';
+const api = import.meta.env.PUBLIC_API_URL || site.api;
 ---
 <Base
   title="Contact | Book a Free 30-Minute Call"
@@ -27,8 +28,9 @@ import { services } from '../data/services';
         <p>{site.city}, working with businesses across the UK.</p>
         {site.bookingUrl && <p><a class="btn" href={site.bookingUrl}>Pick a time</a></p>}
       </div>
-      <form class="form" id="enquiry" data-to={site.email}>
+      <form class="form" id="enquiry" data-api={api} data-to={site.email}>
         <label>Your name <input name="name" autocomplete="name" required /></label>
+        <label>Your email <input name="email" type="email" autocomplete="email" required /></label>
         <label>Business <input name="business" autocomplete="organization" /></label>
         <label>What do you need help with?
           <select name="service">
@@ -37,19 +39,46 @@ import { services } from '../data/services';
           </select>
         </label>
         <label>A few sentences about the problem or idea <textarea name="message" required></textarea></label>
-        <button class="btn" type="submit">Write the email</button>
-        <p class="muted" style="font-size:.92rem;margin:0">This opens your email app with the message filled in. Nothing is stored on this website.</p>
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
+        <button class="btn" type="submit">Send enquiry</button>
+        <p class="form-note" id="enquiry-note" role="status" aria-live="polite">Your message goes straight to my inbox. See the <a href="/privacy/">privacy note</a> for how it is handled.</p>
       </form>
     </div>
   </section>
   <script>
     const form = document.getElementById('enquiry') as HTMLFormElement;
-    form.addEventListener('submit', (e) => {
+    const note = document.getElementById('enquiry-note') as HTMLElement;
+    const button = form.querySelector('button') as HTMLButtonElement;
+    const to = form.dataset.to;
+    const fail = (text: string) => {
+      note.dataset.state = 'error';
+      note.innerHTML = `${text} You can also email me at <a href="mailto:${to}">${to}</a>.`;
+      button.disabled = false;
+      button.textContent = 'Send enquiry';
+    };
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const d = new FormData(form);
-      const subject = `Enquiry: ${d.get('service')} (${d.get('business') || d.get('name')})`;
-      const body = `${d.get('message')}\n\n${d.get('name')}\n${d.get('business') || ''}`;
-      location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      const d = Object.fromEntries(new FormData(form));
+      button.disabled = true;
+      button.textContent = 'Sending';
+      try {
+        const res = await fetch(`${form.dataset.api}/contact`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+        if (res.ok) {
+          const done = document.createElement('div');
+          done.className = 'form-done';
+          done.setAttribute('role', 'status');
+          done.innerHTML = '<h2>Thank you. Your message is on its way.</h2><p>I read every enquiry myself and will reply to the email address you gave.</p>';
+          form.replaceWith(done);
+          done.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          return;
+        }
+        const { error } = await res.json().catch(() => ({ error: '' }));
+        if (error === 'invalid') fail('Please check your name, email address and message.');
+        else if (error === 'limit') fail('That is a lot of messages for one day, so the form has paused.');
+        else fail('Sorry, the message did not send.');
+      } catch {
+        fail('Sorry, the message did not send. Check your connection and try again.');
+      }
     });
   </script>
 </Base>
