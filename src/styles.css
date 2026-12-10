@@ -357,7 +357,8 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .form button:disabled { opacity: 0.6; cursor: progress; }
 .form-note { color: var(--ink-3); font-size: 0.92rem; margin: 0; }
-.form-note[data-state="error"] { color: var(--ink); font-weight: 600; }
+.form-note[data-state="error"], .calc-note[data-state] { color: var(--ink); font-weight: 600; }
+.form label .opt { font-weight: 400; color: var(--ink-3); font-size: 0.92rem; }
 .form-done { max-width: 36rem; padding: 2rem 0; border-top: 2px solid var(--ink); }
 .form-done h2 { margin-top: 0; }
 

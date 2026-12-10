@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Faq from '../../components/Faq.astro';
 import { faqSchema } from '../../data/schema';
 import { site } from '../../data/site';
+const api = import.meta.env.PUBLIC_API_URL || site.api;
 const base = Astro.site!.href.replace(/\/$/, '');
 const url = `${base}/tools/project-brief-builder/`;
 const faqs = [
@@ -10,7 +11,7 @@ const faqs = [
   { q: 'Why write a brief before talking to a consultant or developer?', a: 'Because it makes quotes comparable. If three suppliers each hear a different description, you get three prices for three different jobs.' },
   { q: 'Should I put my budget in the brief?', a: 'A range helps. It tells a supplier whether to propose a quick fix or a full build, and saves you both from a proposal that was never affordable. You can leave it out if you prefer.' },
   { q: 'Do I need to know what technology I want?', a: 'No. Describe the problem and the result you want. Choosing the technology is the supplier\'s job, and a good one will explain the choice.' },
-  { q: 'What happens to what I type here?', a: 'Nothing leaves your browser unless you press the button to email it. The page does not store or send your answers.' },
+  { q: 'What happens to what I type here?', a: 'Nothing leaves your browser unless you press Send this brief. If you do, the brief and your email address are sent to me so I can reply, and handled as the privacy page describes.' },
 ];
 const schema = [
   {
@@ -42,7 +43,7 @@ const schema = [
 
   <section class="section" style="padding-top:0">
     <div class="wrap calc">
-      <form class="form calc-form" id="brief" data-to={site.email} onsubmit="return false">
+      <form class="form calc-form" id="brief" data-api={api} data-to={site.email} onsubmit="return false">
         <label>Your business, in a sentence <input name="business" placeholder="A 12-person lettings agency in Leeds" /></label>
         <label>What kind of project is it?
           <select name="kind">
@@ -79,16 +80,18 @@ const schema = [
           </select>
         </label>
         <label>Your name <input name="name" autocomplete="name" /></label>
+        <label>Your email <span class="opt">only needed if you send the brief to me</span> <input name="email" type="email" autocomplete="email" /></label>
+        <label class="hp" aria-hidden="true">Website <input name="website" tabindex="-1" autocomplete="off" /></label>
       </form>
 
       <div class="brief-out">
         <span class="calc-label">Your brief</span>
         <pre id="briefText" aria-live="polite"></pre>
         <div class="brief-actions">
-          <button class="btn" type="button" id="briefSend">Email it to Dan</button>
+          <button class="btn" type="button" id="briefSend">Send this brief</button>
           <button class="btn ghost" type="button" id="briefCopy">Copy the text</button>
         </div>
-        <p class="muted calc-note">Runs in your browser. Nothing is sent unless you press the email button, which opens your own email app.</p>
+        <p class="muted calc-note" id="briefNote" role="status" aria-live="polite">Send this brief delivers it to Dan Price for a reply by email. Nothing is sent until you press it. See the <a href="/privacy/">privacy note</a>.</p>
       </div>
     </div>
   </section>
@@ -138,9 +141,38 @@ const schema = [
       b.textContent = 'Copied';
       setTimeout(() => (b.textContent = 'Copy the text'), 1500);
     });
-    document.getElementById('briefSend')!.addEventListener('click', () => {
-      const subject = `Project brief${v('business') ? `: ${v('business')}` : ''}`;
-      location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(build())}`;
+    const send = document.getElementById('briefSend') as HTMLButtonElement;
+    const note = document.getElementById('briefNote') as HTMLElement;
+    const say = (text: string) => {
+      note.dataset.state = 'error';
+      note.textContent = text;
+      send.disabled = false;
+      send.textContent = 'Send this brief';
+    };
+    send.addEventListener('click', async () => {
+      const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement;
+      if (!v('name')) { say('Add your name so I know who the brief is from.'); field('name').focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) { say('Add your email address so I can reply.'); field('email').focus(); return; }
+      if (!v('problem')) { say('Describe the problem or idea first.'); field('problem').focus(); return; }
+      send.disabled = true;
+      send.textContent = 'Sending';
+      try {
+        const res = await fetch(`${form.dataset.api}/contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ kind: 'brief', name: v('name'), email: v('email'), business: v('business'), service: v('kind'), message: build(), website: v('website') }),
+        });
+        if (res.ok) {
+          send.hidden = true;
+          note.dataset.state = 'done';
+          note.textContent = 'Sent. Thank you. I will read the brief and reply to the email address you gave.';
+          return;
+        }
+        const { error } = await res.json().catch(() => ({ error: '' }));
+        say(error === 'limit' ? 'The form has paused for today. Copy the text and email it to ' + form.dataset.to + '.' : 'Sorry, the brief did not send. Copy the text and email it to ' + form.dataset.to + '.');
+      } catch {
+        say('Sorry, the brief did not send. Check your connection and try again.');
+      }
     });
   </script>
 </Base>

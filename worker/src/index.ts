@@ -534,7 +534,8 @@ async function contact(request: Request, env: Env, headers: Record<string, strin
   const email = clean(body.email, 200);
   const business = clean(body.business, 120);
   const service = clean(body.service, 80);
-  const message = typeof body.message === 'string' ? body.message.trim().slice(0, 4000) : '';
+  const message = typeof body.message === 'string' ? body.message.trim().slice(0, 8000) : '';
+  const brief = body.kind === 'brief';
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || message.length < 10) return json({ error: 'invalid' }, 400, headers);
 
   const now = new Date();
@@ -553,8 +554,8 @@ async function contact(request: Request, env: Env, headers: Record<string, strin
       from: { name: 'danprice.uk enquiries', email: env.CONTACT_FROM },
       to: env.CONTACT_TO,
       replyTo: { name, email },
-      subject: `Enquiry: ${service || 'Not sure yet'} (${business || name})`,
-      text: `${message}\n\n${name}\n${business ? business + '\n' : ''}${email}\n\nSent from the contact form on danprice.uk. Reply to this email to answer ${name} directly.`,
+      subject: `${brief ? 'Project brief' : 'Enquiry'}: ${service || 'Not sure yet'} (${business || name})`,
+      text: `${message}\n\n${name}\n${business ? business + '\n' : ''}${email}\n\nSent from the ${brief ? 'project brief builder' : 'contact form'} on danprice.uk. Reply to this email to answer ${name} directly.`,
     });
   } catch (error) {
     console.error('contact email failed', key, error instanceof Error ? error.message : error);
