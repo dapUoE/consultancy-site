@@ -8,6 +8,7 @@ import { cta } from '../data/site';
 import { faqSchema } from '../data/schema';
 const faqs = [
   { q: 'Are you based in Exeter?', a: 'No. I am based in London. I studied at the University of Exeter for my degree and my master\'s, and co-founded a company there. I work with Exeter and Devon businesses remotely, and travel down for workshops by arrangement.' },
+  { q: 'Do you take on work outside Exeter?', a: 'Yes. I take on work from anywhere in Devon, including Plymouth, Torbay, Exmouth and Barnstaple, and from the rest of the South West. Most of it is done remotely, so where in the county you are makes no difference to the service.' },
   { q: 'Can a consultant who is not local do the job?', a: 'For most of it, yes. The audit interviews work well on video calls, and build work is remote wherever the developer sits. Where being in the room matters, such as watching how a team actually handles a task, I come to you.' },
   { q: 'What size of business do you work with?', a: 'Mostly owner-led firms and teams of up to around fifty people, and founders building a first product.' },
   { q: 'What does the first call cover?', a: 'What your business does, where time is being lost or what you want to build, and whether I am the right person for it. It is free and takes 30 minutes.' },
@@ -17,14 +18,14 @@ const related = ['morphose', 'linktwos', 'mandatedeck'].map(getWork);
 <Base
   title="AI Consultant for Exeter and Devon Businesses"
   description="AI consultant for Exeter and Devon businesses. Audits, automation and custom AI tools from a University of Exeter graduate who also writes the code."
-  crumbs={[{ name: 'AI consultant for Exeter', href: '/ai-consultant-exeter/' }]}
+  crumbs={[{ name: 'AI consultant for Exeter and Devon', href: '/ai-consultant-exeter/' }]}
   schema={[faqSchema(faqs)]}
 >
   <section class="page-head screen-head-dark">
     <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>AI consultant for Exeter</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>AI consultant for Exeter and Devon</span></nav>
       <h1>AI consultant for Exeter and Devon businesses</h1>
-      <div class="head-foot"><p class="lede">I am an independent AI consultant and developer, and a University of Exeter graduate. I work with South West firms that want a clear answer on where AI helps, and someone who can then build it.</p>
+      <div class="head-foot"><p class="lede">I am an independent AI consultant and developer, and a University of Exeter graduate. I offer AI consultancy to firms in Exeter and across Devon that want a clear answer on where AI helps, and someone who can then build it.</p>
       <div class="hero-cta"><a class="btn" href={cta.href}>{cta.label}</a></div></div>
     </div>
   </section>
@@ -40,8 +41,18 @@ const related = ['morphose', 'linktwos', 'mandatedeck'].map(getWork);
     </div>
   </section>
   <section class="section">
+    <div class="wrap split">
+      <h2>AI consultancy across Devon</h2>
+      <div class="prose">
+        <p>Devon's businesses are spread out: Exeter, Plymouth, Torbay, Exmouth, Barnstaple, Newton Abbot and a great deal of countryside in between. Remote work suits that. The audit interviews happen on video calls, the build happens wherever I am, and you see progress on a private link as it goes.</p>
+        <p>The work itself is the same wherever you are. I look at how your business runs, tell you plainly where artificial intelligence will save time or money and where it will not, and then build the tools that are worth building.</p>
+        <p>If you are weighing up the cost first, my guide to <a href="/guides/ai-consultant-cost-uk/">what an AI consultant costs in the UK</a> lists prices that UK firms publish.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
     <div class="wrap">
-      <div class="sec-head"><h2>What I offer</h2><a class="arrow" href="/services/">All services</a></div>
+      <div class="sec-head"><h2>AI consulting services for Devon businesses</h2><a class="arrow" href="/services/">All services</a></div>
       <ul class="svc">
         {services.map((s, i) => (
           <li><a href={`/services/${s.slug}/`}><h3>{s.name}</h3><p>{s.short}</p></a></li>

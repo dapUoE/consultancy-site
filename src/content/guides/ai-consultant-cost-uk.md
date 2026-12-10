@@ -1,11 +1,14 @@
 ---
 title: 'How much does an AI consultant cost in the UK?'
 seoTitle: 'AI Consultant Cost UK: Published Prices and Day Rates'
-description: 'What UK AI consultants and agencies actually charge, taken from prices they publish: day rates, audits, proofs of concept and full builds, with sources.'
+description: 'What AI consultancy costs in the UK, from prices consultants and agencies publish: day rates, audits, proofs of concept and full builds, with sources.'
 summary: 'Real published UK prices for day rates, audits, proofs of concept and builds, with links to every source.'
 published: 2026-12-07
+updated: 2026-12-10
 service: ai-consultancy
 faqs:
+  - q: 'How much does AI consultancy cost for a small business?'
+    a: 'Among UK firms that publish prices, a half-day workshop starts from £1,500 and an audit or discovery runs from about £3,000 to £8,500. A proof of concept starts between £10,000 and £12,000.'
   - q: 'What is the day rate for an AI consultant in the UK?'
     a: 'IT Jobs Watch recorded a median contract day rate of £564 for AI consultants in the six months to December 2026, with most rates between £438 and £734. Consultancies that sell to businesses directly tend to quote more than contractors.'
   - q: 'How much does an AI audit or discovery cost?'
@@ -29,7 +32,7 @@ Every price below was read on the supplier's own page on 7 December 2026 and is 
 - **One working system in production:** from £20,000 to £30,000 at the same agencies.
 - **Ongoing support or advice:** from £500 to £4,000 a month.
 
-## Day rates
+## AI consultant day rates in the UK
 
 The most neutral figures come from job market data, because nobody is selling anything.
 

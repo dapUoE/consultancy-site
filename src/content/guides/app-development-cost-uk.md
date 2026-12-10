@@ -1,9 +1,10 @@
 ---
 title: 'How much does it cost to build an app in the UK?'
 seoTitle: 'App Development Cost UK: Published Prices and Day Rates'
-description: 'What it costs to build a mobile app in the UK, from prices agencies publish: discovery, a first version, a full product, upkeep and app store fees.'
+description: 'App development costs in the UK, from prices agencies publish: planning, a first version, a full product, monthly upkeep and app store fees.'
 summary: 'Published UK prices for a first version, a full product, monthly upkeep and app store fees, with links to every source.'
 published: 2026-12-07
+updated: 2026-12-10
 service: mobile-app-development
 faqs:
   - q: 'How much does it cost to build an app in the UK?'
@@ -22,7 +23,7 @@ Quotes for the same app can differ by a factor of five. Part of that is real: wh
 
 Every price below was read on the supplier's own page on 7 December 2026 and is linked. These are starting prices and ranges from the firms' own articles, not quotes. Check the source before relying on one.
 
-## The short answer
+## App development cost in the UK: the short answer
 
 - **Planning before the build:** about £3,000 to £5,000.
 - **A first version:** roughly £10,000 to £40,000.
@@ -63,7 +64,7 @@ Most agencies sell a short paid planning stage first. You come out with a specif
 
 These are agency prices and pay for a team. A single experienced developer building a focused app costs less, because you are paying for one person's time. The trade is capacity: one person builds one thing at a time.
 
-## What the time costs
+## App developer day rates in the UK
 
 Job market data shows what developers themselves are paid, before any agency margin.
 

@@ -1,11 +1,14 @@
 ---
 title: 'How much does a website cost in the UK?'
-seoTitle: 'Website Cost UK: Real Prices for Small Businesses'
-description: 'What a small business website costs in the UK, from prices suppliers publish: website builders, web designers, online shops, hosting and domains.'
+seoTitle: 'Website Cost UK: Web Design Prices for Small Businesses'
+description: 'What a website costs in the UK, from prices suppliers publish: web design, website builders, online shops, and yearly hosting and domain costs.'
 summary: 'Published UK prices for website builders, web designers, online shops, hosting and domains, with links to every source.'
 published: 2026-12-07
+updated: 2026-12-10
 service: website-design
 faqs:
+  - q: 'How much does web design cost in the UK?'
+    a: 'UK web designers that publish prices list a small site of five or so pages from £399 plus a monthly fee to about £2,450 plus VAT. Few designers publish prices, so ask for a fixed quote in writing before any work starts.'
   - q: 'How much does a small business website cost in the UK?'
     a: 'Building it yourself on a website builder costs from about £12 a month. Published UK web design prices for a small site of five or so pages run from £399 plus a monthly fee to about £2,450 plus VAT. An online shop starts higher.'
   - q: 'How much does a website cost to run each year?'
@@ -27,7 +30,7 @@ Every price below was read on the supplier's own page on 7 December 2026 and is 
 - **An online shop:** from £19 a month on Shopify, or from £3,950 plus VAT for a custom build.
 - **Running costs:** hosting at about £10 to £35 a month, and a domain name.
 
-## Building it yourself
+## The cost of setting up a website yourself
 
 <div class="table-scroll">
 
@@ -42,7 +45,7 @@ Every price below was read on the supplier's own page on 7 December 2026 and is 
 
 A builder suits a business that needs a handful of pages and has someone willing to write and arrange them. It suits less well when the site has to connect to other systems or do something the builder was not designed for.
 
-## Paying someone to build it
+## Web design prices in the UK
 
 Few web designers publish prices. These UK firms do.
 
@@ -62,7 +65,7 @@ The two ends of that table are different products. A few hundred pounds plus a m
 
 For a sense of what the time costs, contract web developers in the UK were advertised at a median of £431 a day in the six months to December 2026, according to [IT Jobs Watch](https://www.itjobswatch.co.uk/contracts/uk/web%20developer.do). That figure comes from a small number of adverts, so treat it as a rough guide.
 
-## Running costs
+## What a website costs per year to run
 
 <div class="table-scroll">
 
@@ -75,7 +78,7 @@ For a sense of what the time costs, contract web developers in the UK were adver
 
 </div>
 
-With a website builder, hosting is included in the monthly price.
+At £10 to £35 a month, managed hosting comes to roughly £120 to £420 a year before VAT, plus the domain renewal. With a website builder, hosting is included in the monthly price.
 
 ## What changes the price
 

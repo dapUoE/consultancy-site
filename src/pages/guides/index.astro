@@ -4,15 +4,15 @@ import { getCollection } from 'astro:content';
 const guides = (await getCollection('guides')).sort((a, b) => +b.data.published - +a.data.published);
 ---
 <Base
-  title="Guides to AI for Small Businesses"
-  description="Plain guides for UK small businesses on hiring an AI consultant, what AI work costs, and choosing between automation tools and custom software."
+  title="Guides: What AI, Apps and Websites Cost in the UK"
+  description="Plain guides for UK small businesses: what AI consultants, apps and websites cost, who to hire, and when to use automation tools or custom software."
   crumbs={[{ name: 'Guides', href: '/guides/' }]}
 >
   <section class="page-head">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Guides</span></nav>
-      <h1>Guides</h1>
-      <p class="lede">Straight answers to the questions business owners ask before they spend money on AI.</p>
+      <h1>Guides for small businesses: AI, apps and websites</h1>
+      <p class="lede">Straight answers to the questions business owners ask before they spend money on AI, an app or a website. The cost guides use prices that UK suppliers publish, with a link to every source.</p>
     </div>
   </section>
   <section class="section" style="padding-top:0">
