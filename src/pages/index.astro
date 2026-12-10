@@ -8,6 +8,7 @@ import { site, cta } from '../data/site';
 import { services, generalFaqs } from '../data/services';
 import { featured, work } from '../data/work';
 import { faqSchema } from '../data/schema';
+import { tools, games } from '../data/tools';
 ---
 <Base
   title="AI Consultant and Developer for Small Businesses | Dan Price"
@@ -60,6 +61,23 @@ import { faqSchema } from '../data/schema';
         <li><a href={`/services/${s.slug}/`}><h3>{s.name}</h3><p>{s.short}</p></a></li>
       ))}
     </ul>
+  </section>
+
+  <section class="screen try" id="try">
+    <div class="wrap try-grid">
+      <div>
+        <div class="sec-head"><h2>Free tools</h2><a class="arrow" href="/tools/">All tools</a></div>
+        <ul class="try-list">
+          {tools.map((t) => <li><a href={t.href}><span class="tag">{t.tag}</span><h3>{t.name}</h3><p>{t.summary}</p></a></li>)}
+        </ul>
+      </div>
+      <div>
+        <div class="sec-head"><h2>Games</h2><a class="arrow" href="/games/">All games</a></div>
+        <ul class="try-list">
+          {games.map((g) => <li><a href={g.href}><span class="tag">{g.tag}</span><h3>{g.name}</h3><p>{g.summary}</p></a></li>)}
+        </ul>
+      </div>
+    </div>
   </section>
 
   <section class="screen about">

@@ -4,7 +4,7 @@ import Faq from '../../../components/Faq.astro';
 import { faqSchema } from '../../../data/schema';
 import { site, cta } from '../../../data/site';
 const base = Astro.site!.href.replace(/\/$/, '');
-const url = `${base}/tools/beat-the-bot/`;
+const url = `${base}/games/beat-the-bot/`;
 const api = import.meta.env.PUBLIC_API_URL || site.api;
 const faqs = [
   { q: 'How do I play Beat the bot?', a: 'Press start. You get three messy customer messages, one at a time. Read each one and tap what the customer wants, how many boxes, and when. An AI model reads the same messages at the same moment. Whoever gets more right wins, and if that is level, the faster one wins.' },
@@ -30,12 +30,12 @@ const schema = [
 <Base
   title="Beat the Bot: Race an AI to Read Messy Customer Orders"
   description="A free 60-second game. Three messy customer messages, you against a real AI model. Tap the right answers before the bot does."
-  crumbs={[{ name: 'Beat the bot', href: '/tools/beat-the-bot/' }]}
+  crumbs={[{ name: 'Games', href: '/games/' }, { name: 'Beat the bot', href: '/games/beat-the-bot/' }]}
   schema={schema}
 >
   <section class="page-head">
     <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>Beat the bot</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/games/">Games</a><span>/</span><span>Beat the bot</span></nav>
       <h1>Beat the bot</h1>
       <p class="lede">Three messy customer messages. You against a real AI model. Read each one and tap what the customer wants.</p>
     </div>
@@ -75,7 +75,7 @@ const schema = [
           <div class="brief-actions">
             <button class="btn" type="button" id="again">Play again</button>
             <button class="btn" type="button" id="share">Copy my result</button>
-            <a class="btn" href="/tools/beat-the-bot/write-your-own/">Hard mode: write your own</a>
+            <a class="btn" href="/games/beat-the-bot/write-your-own/">Hard mode: write your own</a>
           </div>
           <p class="muted calc-note">The bot's answers and times are real. Each message was read by an AI model while you were reading it.</p>
         </div>
@@ -226,7 +226,7 @@ const schema = [
       $('rLine').textContent = `You: ${you} of 3 in ${secs(youMs)}. The bot: ${bot} of 3 in ${secs(botMs)}.`;
       $('rRows').replaceChildren(...rows);
       $('rNotes').replaceChildren(...notes);
-      shareText = `${won ? 'I beat the bot.' : 'The bot beat me.'} Reading 3 messy customer orders: me ${you}/3 in ${secs(youMs)}, the AI ${bot}/3 in ${secs(botMs)}. https://danprice.uk/tools/beat-the-bot/`;
+      shareText = `${won ? 'I beat the bot.' : 'The bot beat me.'} Reading 3 messy customer orders: me ${you}/3 in ${secs(youMs)}, the AI ${bot}/3 in ${secs(botMs)}. https://danprice.uk/games/beat-the-bot/`;
       show('done');
       $('done').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };

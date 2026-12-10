@@ -1,0 +1,45 @@
+---
+// A landing page for one section of the site: a heading, an introduction and a
+// list of everything in the section.
+import Base from '../layouts/Base.astro';
+interface Props {
+  title: string;
+  description: string;
+  name: string;
+  href: string;
+  h1: string;
+  lede: string;
+  items: { name: string; href: string; summary: string }[];
+}
+const { title, description, name, href, h1, lede, items } = Astro.props;
+const base = Astro.site!.href.replace(/\/$/, '');
+const schema = {
+  '@type': 'CollectionPage',
+  name: h1,
+  description,
+  url: `${base}${href}`,
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: items.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.name, url: `${base}${x.href}` })),
+  },
+};
+---
+<Base title={title} description={description} crumbs={[{ name, href }]} schema={[schema]}>
+  <section class="page-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>{name}</span></nav>
+      <h1>{h1}</h1>
+      <p class="lede">{lede}</p>
+    </div>
+  </section>
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <ul class="svc guide-list">
+        {items.map((x) => (
+          <li><a href={x.href}><h2>{x.name}</h2><p>{x.summary}</p></a></li>
+        ))}
+      </ul>
+      <slot />
+    </div>
+  </section>
+</Base>

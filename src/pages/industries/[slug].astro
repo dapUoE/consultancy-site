@@ -27,12 +27,12 @@ const schema = {
 <Base
   title={i.title}
   description={i.metaDescription}
-  crumbs={[{ name: i.name, href: `/industries/${i.slug}/` }]}
+  crumbs={[{ name: 'Industries', href: '/industries/' }, { name: i.name, href: `/industries/${i.slug}/` }]}
   schema={[schema, faqSchema(i.faqs)]}
 >
   <section class="page-head screen-head-dark">
     <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><span>{i.name}</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/industries/">Industries</a><span>/</span><span>{i.name}</span></nav>
       <h1>{i.h1}</h1>
       <div class="head-foot"><p class="lede">{i.lede}</p>
       <div class="hero-cta"><a class="btn" href={cta.href}>{cta.label}</a></div></div>

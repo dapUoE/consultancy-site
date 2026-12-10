@@ -1,0 +1,15 @@
+---
+import Hub from '../../components/Hub.astro';
+import { games } from '../../data/tools';
+---
+<Hub
+  title="Free AI Games to Play in Your Browser"
+  description="Free browser games built around real AI models: a daily puzzle against an AI bouncer and a race to read messy customer orders. No sign-up."
+  name="Games"
+  href="/games/"
+  h1="Games you play against a real AI"
+  lede="Small free games I built to show what current AI models can and cannot do. Each one runs in your browser with no sign-up."
+  items={games}
+>
+  <p class="hub-more">Have a real task in mind? <a class="arrow" href="/tools/">See the free tools</a></p>
+</Hub>

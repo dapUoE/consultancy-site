@@ -29,7 +29,8 @@ export const cta = {
 export const nav = [
   { label: 'Services', href: '/services/' },
   { label: 'Work', href: '/work/' },
+  { label: 'Tools', href: '/tools/' },
+  { label: 'Games', href: '/games/' },
   { label: 'Guides', href: '/guides/' },
   { label: 'About', href: '/about/' },
-  { label: 'Contact', href: '/contact/' },
 ];

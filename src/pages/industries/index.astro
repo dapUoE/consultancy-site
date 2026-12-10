@@ -1,0 +1,14 @@
+---
+import Hub from '../../components/Hub.astro';
+import { industries } from '../../data/industries';
+const items = industries.map((i) => ({ name: i.name, href: `/industries/${i.slug}/`, summary: i.lede }));
+---
+<Hub
+  title="AI by Industry: Where It Helps and What I Build"
+  description="How AI and custom software help commercial property brokers, advisory firms, event organisers and service businesses, with examples of what I build."
+  name="Industries"
+  href="/industries/"
+  h1="AI for your industry"
+  lede="Where AI saves time depends on the work. These pages set out the uses I see in each kind of business and what I have built for it."
+  items={items}
+/>

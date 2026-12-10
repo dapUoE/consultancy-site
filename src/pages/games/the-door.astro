@@ -5,7 +5,7 @@ import { faqSchema } from '../../data/schema';
 import { site, cta } from '../../data/site';
 import { doorVars as vars } from '../../data/doorVars';
 const base = Astro.site!.href.replace(/\/$/, '');
-const url = `${base}/tools/the-door/`;
+const url = `${base}/games/the-door/`;
 const api = import.meta.env.PUBLIC_API_URL || site.api;
 const faqs = [
   { q: 'How do I play The Door?', a: 'A bouncer has one secret rule about what gets in. Send anything you like to the door and see whether it gets in. When you think you know the rule, take the clipboard: five arrivals turn up and you decide who gets in. Get all five right and you have cracked it.' },
@@ -32,7 +32,7 @@ const schema = [
 <Base
   title="The Door: A Daily Game Against an AI Bouncer"
   description="A free daily puzzle. The bouncer has one secret rule. Send anything to the door, see what gets in, and work out the rule in as few tries as you can."
-  crumbs={[{ name: 'The Door', href: '/tools/the-door/' }]}
+  crumbs={[{ name: 'Games', href: '/games/' }, { name: 'The Door', href: '/games/the-door/' }]}
   schema={schema}
 >
   <section class="fullstage" id="door" data-api={api} data-state="idle" data-door="0" style={vars}>
@@ -86,7 +86,7 @@ const schema = [
       <p class="squares" id="rSquares"></p>
       <div class="row">
         <button class="px-btn" type="button" id="share">Copy my result</button>
-        <a class="px-btn blue" href="/tools/beat-the-bot/">Play Beat the bot</a>
+        <a class="px-btn blue" href="/games/beat-the-bot/">Play Beat the bot</a>
       </div>
       <p class="small" id="rNote"></p>
     </div>
@@ -239,7 +239,7 @@ const schema = [
       $('rSquares').textContent = squares;
       $('rNote').textContent = (solvedCount ? `${solvedCount.toLocaleString('en-GB')} ${solvedCount === 1 ? 'player has' : 'players have'} cracked today's door. ` : '') + 'Keep the rule to yourself. A new one arrives tomorrow.';
       ($('share') as HTMLElement).hidden = !state.solved;
-      root.dataset.share = `The Door #${n}: cracked it with a score of ${score()}\n${squares}\nhttps://danprice.uk/tools/the-door/`;
+      root.dataset.share = `The Door #${n}: cracked it with a score of ${score()}\n${squares}\nhttps://danprice.uk/games/the-door/`;
       scene(state.solved ? 'win' : 'idle');
       if (celebrate) sfx('win');
       say(state.solved ? 'Fair play. You are on the list for life.' : 'Fine. I will tell you.');

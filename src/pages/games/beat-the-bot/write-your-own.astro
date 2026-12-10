@@ -4,7 +4,7 @@ import Faq from '../../../components/Faq.astro';
 import { faqSchema } from '../../../data/schema';
 import { site, cta } from '../../../data/site';
 const base = Astro.site!.href.replace(/\/$/, '');
-const url = `${base}/tools/beat-the-bot/write-your-own/`;
+const url = `${base}/games/beat-the-bot/write-your-own/`;
 const api = import.meta.env.PUBLIC_API_URL || site.api;
 const products = ['printer paper', 'coffee beans', 'oat milk', 'tea bags', 'paper cups', 'hand soap'];
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
@@ -33,14 +33,14 @@ const schema = [
 <Base
   title="Beat the Bot, Hard Mode: Write an Order AI Cannot Read"
   description="A free game. Hide an office order inside the most confusing message you can write, then see whether a real AI model still reads it correctly."
-  crumbs={[{ name: 'Beat the bot', href: '/tools/beat-the-bot/' }, { name: 'Write your own', href: '/tools/beat-the-bot/write-your-own/' }]}
+  crumbs={[{ name: 'Games', href: '/games/' }, { name: 'Beat the bot', href: '/games/beat-the-bot/' }, { name: 'Write your own', href: '/games/beat-the-bot/write-your-own/' }]}
   schema={schema}
 >
   <section class="page-head">
     <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/beat-the-bot/">Beat the bot</a><span>/</span><span>Write your own</span></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/games/">Games</a><span>/</span><a href="/games/beat-the-bot/">Beat the bot</a><span>/</span><span>Write your own</span></nav>
       <h1>Beat the bot: hard mode</h1>
-      <p class="lede">Pick an order. Hide it in the most confusing message you can write. A real AI model reads the message and has to work out what you want. Get it to make one mistake and you win. For the quick version with no writing, <a href="/tools/beat-the-bot/">play the race</a>.</p>
+      <p class="lede">Pick an order. Hide it in the most confusing message you can write. A real AI model reads the message and has to work out what you want. Get it to make one mistake and you win. For the quick version with no writing, <a href="/games/beat-the-bot/">play the race</a>.</p>
       <p class="bot-tally" id="tally" hidden></p>
     </div>
   </section>
@@ -211,7 +211,7 @@ const schema = [
           bot: 'I tried to confuse an AI with a deliberately messy order and it read every detail correctly.',
           player: 'I beat the bot: I wrote an order an AI model could not read correctly.',
           void: 'I confused an AI so badly the referee said a person could not have read it either.',
-        }[d.outcome as 'bot' | 'player' | 'void'] + ' https://danprice.uk/tools/beat-the-bot/write-your-own/';
+        }[d.outcome as 'bot' | 'player' | 'void'] + ' https://danprice.uk/games/beat-the-bot/write-your-own/';
         show('done');
       } catch (err) {
         $('failText').textContent = errors[(err as Error).message] ?? 'The game is not available right now. Try again in a few minutes.';
