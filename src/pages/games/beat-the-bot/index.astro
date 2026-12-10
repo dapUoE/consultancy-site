@@ -6,8 +6,10 @@ import { site, cta } from '../../../data/site';
 const base = Astro.site!.href.replace(/\/$/, '');
 const url = `${base}/games/beat-the-bot/`;
 const api = import.meta.env.PUBLIC_API_URL || site.api;
+const products = [['hand soap', '🧼'], ['printer paper', '📄'], ['paper cups', '🥤'], ['tea bags', '🍵'], ['oat milk', '🥛'], ['coffee beans', '☕']];
+const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const faqs = [
-  { q: 'How do I play Beat the bot?', a: 'Press start. You get three messy customer messages, one at a time. Read each one and tap what the customer wants, how many boxes, and when. An AI model reads the same messages at the same moment. Whoever gets more right wins, and if that is level, the faster one wins.' },
+  { q: 'How do I play Beat the bot?', a: 'Press start. Three messy customer messages arrive, one at a time. Pack each order: pick the product from the shelf, key in how many boxes, and choose the delivery slot on the calendar, then send it. An AI model reads the same message at the same moment. Whoever gets more orders right wins, and if that is level, the faster one wins.' },
   { q: 'Is the bot real, or are its answers prepared?', a: 'It is real. Each message is sent to Claude, an AI model made by Anthropic, when it appears on your screen. The time shown is how long the model took to answer, measured on the server.' },
   { q: 'Can the bot get one wrong?', a: 'Yes. Nothing forces it to be right, and the page shows a running count of how many messages it has read and how many it got right.' },
   { q: 'Why did you build this?', a: 'Because reading messy messages is one of the jobs AI does well, and a game shows that better than a claim. Orders, bookings and enquiries arrive in every shape. Software can now read most of them in seconds and pass the odd ones to a person.' },
@@ -29,59 +31,97 @@ const schema = [
 ---
 <Base
   title="Beat the Bot: Race an AI to Read Messy Customer Orders"
-  description="A free 60-second game. Three messy customer messages, you against a real AI model. Tap the right answers before the bot does."
+  description="A free 60-second game. Three messy customer orders, you against a real AI model. Pack each order before the bot does."
   crumbs={[{ name: 'Games', href: '/games/' }, { name: 'Beat the bot', href: '/games/beat-the-bot/' }]}
   schema={schema}
 >
-  <section class="page-head">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/games/">Games</a><span>/</span><span>Beat the bot</span></nav>
+  <section class="fullstage packing" id="race" data-api={api} data-view="start">
+    <header class="hud">
+      <a class="hud-home" href="/games/">danprice.uk</a>
       <h1>Beat the bot</h1>
-      <p class="lede">Three messy customer messages. You against a real AI model. Read each one and tap what the customer wants.</p>
-    </div>
-  </section>
+      <span class="hud-right"><button class="hud-sound" type="button" id="sound" aria-pressed="true">Sound on</button><span class="hud-score" id="step">Ready</span></span>
+    </header>
 
-  <section class="section" style="padding-top:0">
-    <div class="wrap">
-      <div class="race" id="race" data-api={api}>
-        <div id="start">
-          <button class="btn race-start" type="button" id="go">Start the race</button>
-          <p class="muted" id="tally" hidden></p>
-        </div>
-
-        <div id="play" hidden aria-live="polite">
-          <div class="race-bar">
-            <span id="step"></span>
-            <span>You: <strong id="youClock">0.0 s</strong></span>
-            <span>Bot: <strong id="botClock">reading</strong></span>
-          </div>
-          <blockquote class="race-msg" id="msg"></blockquote>
-          <div class="race-q"><span>What do they want?</span><div class="calc-presets" id="qProduct"></div></div>
-          <div class="race-q"><span>How many boxes?</span><div class="calc-presets" id="qQuantity"></div></div>
-          <div class="race-q"><span>Delivered when?</span><div class="calc-presets" id="qWhen"></div></div>
-        </div>
-
-        <div class="calc-out check-out" id="done" hidden aria-live="polite">
-          <div class="calc-big">
-            <span class="calc-label" id="rKicker"></span>
-            <strong id="rOutcome"></strong>
-            <span class="calc-sub" id="rLine"></span>
-          </div>
-          <table class="bot-table">
-            <thead><tr><th>Message</th><th>You</th><th>The bot</th></tr></thead>
-            <tbody id="rRows"></tbody>
-          </table>
-          <div id="rNotes"></div>
-          <div class="brief-actions">
-            <button class="btn" type="button" id="again">Play again</button>
-            <button class="btn" type="button" id="share">Copy my result</button>
-            <a class="btn" href="/games/beat-the-bot/write-your-own/">Hard mode: write your own</a>
-          </div>
-          <p class="muted calc-note">The bot's answers and times are real. Each message was read by an AI model while you were reading it.</p>
-        </div>
-
-        <p class="calc-verdict" id="fail" hidden></p>
+    <div class="lanes" aria-hidden="true">
+      <div class="lane" id="laneBot">
+        <canvas class="who" data-emoji="🤖" width="16" height="16"></canvas>
+        <div class="belt"><canvas class="box" data-emoji="📦" width="16" height="16"></canvas></div>
+        <span class="mark"></span>
       </div>
+      <div class="lane" id="laneYou">
+        <canvas class="who" data-emoji="🧑" width="16" height="16"></canvas>
+        <div class="belt"><canvas class="box" data-emoji="📦" width="16" height="16"></canvas></div>
+        <span class="mark"></span>
+      </div>
+    </div>
+    <div class="clocks">
+      <span>The bot <strong id="botClock">waiting</strong></span>
+      <span>You <strong id="youClock">0.0 s</strong></span>
+    </div>
+
+    <p class="bubble" id="msg" aria-live="polite">Three customers. Three messy orders. Pack each one before the bot does.</p>
+
+    <div class="controls" id="start">
+      <button class="px-btn" type="button" id="go">Start packing</button>
+      <p class="small" id="tally" hidden></p>
+      <p class="small" id="best" hidden></p>
+    </div>
+
+    <div class="controls ticket" id="play" hidden>
+      <div class="tabs">
+        <button type="button" data-step="product"><span>What</span><b id="tProduct">?</b></button>
+        <button type="button" data-step="quantity"><span>How many</span><b id="tQuantity">?</b></button>
+        <button type="button" data-step="when"><span>When</span><b id="tWhen">?</b></button>
+      </div>
+      <div class="pane shelf" data-pane="product">
+        {products.map(([name, emoji]) => <button type="button" data-product={name}><canvas data-emoji={emoji} width="16" height="16"></canvas>{name}</button>)}
+      </div>
+      <div class="pane keys" data-pane="quantity" hidden>
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => <button type="button" data-key={d}>{d}</button>)}
+        <button type="button" data-key="back">Clear</button>
+        <button type="button" data-key="0">0</button>
+        <button type="button" data-key="ok" class="ok">OK</button>
+      </div>
+      <div class="pane cal" data-pane="when" hidden>
+        <span></span>{days.map((d) => <span>{d.slice(0, 3)}</span>)}
+        {['morning', 'afternoon'].map((slot) => (
+          <Fragment>
+            <span>{slot === 'morning' ? 'AM' : 'PM'}</span>
+            {days.map((d) => <button type="button" data-when={`${d} ${slot}`} aria-label={`${d} ${slot}`}></button>)}
+          </Fragment>
+        ))}
+      </div>
+      <button class="px-btn green" type="button" id="sendOrder" disabled>Send order</button>
+    </div>
+
+    <div class="controls" id="reveal" hidden aria-live="polite">
+      <p class="arrival" id="vTruth"></p>
+      <div class="versus">
+        <p id="vBot"></p>
+        <p id="vYou"></p>
+      </div>
+      <p class="small" id="vNote"></p>
+      <button class="px-btn" type="button" id="next">Next customer</button>
+    </div>
+
+    <div class="controls" id="fail" hidden>
+      <button class="px-btn" type="button" id="retry">Try again</button>
+    </div>
+
+    <div class="panel" id="done" hidden aria-live="polite">
+      <p class="small" id="rKicker"></p>
+      <p class="rule" id="rOutcome"></p>
+      <p id="rLine"></p>
+      <p class="squares" id="rSquares"></p>
+      <div class="row">
+        <button class="px-btn" type="button" id="share">Copy my result</button>
+        <button class="px-btn green" type="button" id="again">Play again</button>
+      </div>
+      <div class="row">
+        <a class="px-btn blue" href="/games/the-door/">Play The Door</a>
+        <a class="px-link dark" href="/games/beat-the-bot/write-your-own/">Hard mode: write your own</a>
+      </div>
+      <p class="small">The bot's answers and times are real. An AI model read each message while you did.</p>
     </div>
   </section>
 
@@ -102,25 +142,65 @@ const schema = [
   </section>
 
   <script>
-    type Msg = { id: number; text: string; products: string[]; quantities: number[]; whens: string[] };
+    import { sfx, unlock, isMuted, setMuted } from '../../../scripts/doorSound';
+
+    type Msg = { id: number; text: string };
     type Bot = { bot: { product: string; quantity: number; when: string; reading: string }; right: { product: boolean; quantity: boolean; when: boolean }; truth: { product: string; quantity: number; when: string }; ms: number };
-    type Turn = { msg: Msg; picks: Record<string, string>; ms: number; bot: Promise<Bot | null> };
+    type Picks = { product: string; quantity: string; when: string };
+    type Turn = { msg: Msg; picks: Picks; ms: number; bot: Promise<Bot | null>; youOk: boolean; botOk: boolean; botMs: number };
+    type Step = keyof Picks;
 
     const root = document.getElementById('race')!;
     const api = root.dataset.api!;
     const $ = (id: string) => document.getElementById(id)!;
-    const panes = ['start', 'play', 'done', 'fail'];
-    const show = (id: string) => panes.forEach((p) => ($(p).hidden = p !== id));
+    const all = <T extends HTMLElement>(sel: string) => [...root.querySelectorAll<T>(sel)];
+    const views = ['start', 'play', 'reveal', 'fail', 'done'];
+    const show = (id: string) => {
+      views.forEach((v) => ($(v).hidden = v !== id));
+      root.dataset.view = id;
+    };
     const secs = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, still ? 0 : ms));
     const errors: Record<string, string> = {
       visitor_limit: 'You have used today\'s games. Come back tomorrow for another go.',
       daily_limit: 'The game has reached its limit for today. Come back tomorrow.',
     };
+    const steps: Step[] = ['product', 'quantity', 'when'];
+    const short = (when: string) => when.replace(/^(\w{3})\w* (\w+)$/, (_, d, s) => `${d} ${s === 'morning' ? 'AM' : 'PM'}`);
+
+    // Emoji become pixel sprites: drawn tiny, then scaled up without smoothing.
+    all<HTMLCanvasElement>('canvas[data-emoji]').forEach((c) => {
+      const ctx = c.getContext('2d')!;
+      ctx.font = `${Math.round(c.width * 0.8)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(c.dataset.emoji!, c.width / 2, c.height / 2 + 1);
+    });
+
     let turns: Turn[] = [];
     let messages: Msg[] = [];
+    let turn: Turn | null = null;
+    let step: Step = 'product';
     let started = 0;
     let ticker = 0;
     let shareText = '';
+
+    const say = (text: string) => ($('msg').textContent = text);
+    const lane = (who: 'Bot' | 'You', state: string, mark = '') => {
+      const el = $(`lane${who}`);
+      el.dataset.s = state;
+      el.querySelector('.mark')!.textContent = mark;
+    };
+
+    const bestKey = 'beat-the-bot-best';
+    const showBest = () => {
+      const b = JSON.parse(localStorage.getItem(bestKey) ?? 'null');
+      if (!b) return;
+      $('best').textContent = `Your best: ${b.right} of 3 in ${secs(b.ms)}.`;
+      $('best').hidden = false;
+    };
+    showBest();
 
     fetch(`${api}/game/tally`).then((r) => r.json()).then((d) => {
       const t = d.totals;
@@ -131,7 +211,10 @@ const schema = [
 
     const fail = (code?: string) => {
       clearInterval(ticker);
-      $('fail').textContent = errors[code ?? ''] ?? 'The game is not available right now. Try again in a few minutes.';
+      turn = null;
+      say(errors[code ?? ''] ?? 'The game is not available right now. Try again in a few minutes.');
+      $('retry').hidden = !!errors[code ?? ''];
+      sfx('buzz');
       show('fail');
     };
 
@@ -142,114 +225,195 @@ const schema = [
       return res.ok ? (d as Bot) : null;
     };
 
-    const options = (boxId: string, key: string, values: (string | number)[], turn: Turn) => {
-      const box = $(boxId);
-      box.replaceChildren(
-        ...values.map((v) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = String(v);
-          b.addEventListener('click', () => {
-            turn.picks[key] = String(v);
-            box.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
-            if (Object.keys(turn.picks).length === 3) setTimeout(() => finishTurn(turn), 250);
-          });
-          return b;
-        }),
-      );
+    // The order ticket: three steps, one on screen at a time.
+    const paint = () => {
+      if (!turn) return;
+      const p = turn.picks;
+      $('tProduct').textContent = p.product || '?';
+      $('tQuantity').textContent = p.quantity || '?';
+      $('tWhen').textContent = p.when ? short(p.when) : '?';
+      all<HTMLButtonElement>('.tabs button').forEach((b) => {
+        b.classList.toggle('now', b.dataset.step === step);
+        b.classList.toggle('set', !!p[b.dataset.step as Step]);
+      });
+      all('.pane').forEach((el) => (el.hidden = el.dataset.pane !== step));
+      all<HTMLButtonElement>('[data-product]').forEach((b) => b.classList.toggle('on', b.dataset.product === p.product));
+      all<HTMLButtonElement>('[data-when]').forEach((b) => b.classList.toggle('on', b.dataset.when === p.when));
+      ($('sendOrder') as HTMLButtonElement).disabled = !(p.product && Number(p.quantity) > 0 && p.when);
     };
+    const go = (to: Step) => {
+      step = to;
+      paint();
+    };
+    // After a choice, move to the first step still empty.
+    const advance = () => go(steps.find((k) => !turn!.picks[k] || (k === 'quantity' && !Number(turn!.picks[k]))) ?? step);
+
+    all<HTMLButtonElement>('.tabs button').forEach((b) => b.addEventListener('click', () => turn && go(b.dataset.step as Step)));
+    all<HTMLButtonElement>('[data-product]').forEach((b) => b.addEventListener('click', () => {
+      if (!turn) return;
+      turn.picks.product = b.dataset.product!;
+      advance();
+    }));
+    all<HTMLButtonElement>('[data-when]').forEach((b) => b.addEventListener('click', () => {
+      if (!turn) return;
+      turn.picks.when = b.dataset.when!;
+      advance();
+    }));
+    const key = (k: string) => {
+      if (!turn) return;
+      const p = turn.picks;
+      if (k === 'back') p.quantity = '';
+      else if (k === 'ok') return Number(p.quantity) > 0 ? (step = 'when', advance()) : undefined;
+      else if (p.quantity.length < 3) p.quantity = String(Number(p.quantity + k));
+      if (p.quantity === '0') p.quantity = '';
+      paint();
+    };
+    all<HTMLButtonElement>('[data-key]').forEach((b) => b.addEventListener('click', () => key(b.dataset.key!)));
+    document.addEventListener('keydown', (e) => {
+      if (!turn || root.dataset.view !== 'play' || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (/^\d$/.test(e.key)) { go('quantity'); key(e.key); }
+      else if (e.key === 'Backspace') { go('quantity'); key('back'); }
+      else if (e.key === 'Enter') {
+        e.preventDefault();
+        ($('sendOrder') as HTMLButtonElement).disabled ? key('ok') : send();
+      }
+    });
 
     const next = () => {
       const msg = messages[turns.length];
-      const turn: Turn = { msg, picks: {}, ms: 0, bot: askBot(msg.id) };
-      turns.push(turn);
-      turn.bot.then((b) => {
-        if (turns[turns.length - 1] === turn && !turn.ms) $('botClock').textContent = b ? `done in ${secs(b.ms)}` : 'no answer';
-      }).catch((e) => fail((e as Error).message));
-      $('step').textContent = `Message ${turns.length} of 3`;
-      $('msg').textContent = msg.text;
+      const t: Turn = { msg, picks: { product: '', quantity: '', when: '' }, ms: 0, bot: askBot(msg.id), youOk: false, botOk: false, botMs: 0 };
+      turns.push(t);
+      turn = t;
+      lane('Bot', 'work');
+      lane('You', 'work');
+      t.bot.then((b) => {
+        if (turns[turns.length - 1] !== t) return;
+        $('botClock').textContent = b ? `done in ${secs(b.ms)}` : 'no answer';
+        if (b) {
+          lane('Bot', 'sent');
+          if (!t.ms) sfx('door');
+        }
+      }).catch(() => {});
+      $('step').textContent = `Order ${turns.length} of 3`;
+      say(msg.text);
       $('botClock').textContent = 'reading';
-      options('qProduct', 'product', msg.products, turn);
-      options('qQuantity', 'quantity', msg.quantities, turn);
-      options('qWhen', 'when', msg.whens, turn);
+      $('youClock').textContent = '0.0 s';
+      show('play');
+      go('product');
       started = performance.now();
       clearInterval(ticker);
       ticker = window.setInterval(() => ($('youClock').textContent = secs(performance.now() - started)), 100);
     };
 
-    const finishTurn = (turn: Turn) => {
-      if (turn.ms) return;
-      turn.ms = performance.now() - started;
+    const send = async () => {
+      const t = turn;
+      if (!t || t.ms) return;
+      t.ms = performance.now() - started;
+      turn = null;
       clearInterval(ticker);
-      turns.length < 3 ? next() : results();
-    };
-
-    const results = async () => {
-      $('step').textContent = 'Checking the answers';
-      let bots: (Bot | null)[];
+      $('youClock').textContent = `sent in ${secs(t.ms)}`;
+      lane('You', 'sent');
+      sfx('send');
+      show('reveal');
+      $('vTruth').textContent = 'Checking the order';
+      $('vBot').textContent = $('vYou').textContent = $('vNote').textContent = '';
+      $('next').hidden = true;
+      let b: Bot | null;
       try {
-        bots = await Promise.all(turns.map((t) => t.bot));
+        [b] = await Promise.all([t.bot, wait(700)]);
       } catch (e) {
         return fail((e as Error).message);
       }
-      if (bots.every((b) => !b)) return fail();
-      let you = 0, bot = 0, youMs = 0, botMs = 0;
-      const rows: HTMLElement[] = [];
-      const notes: HTMLElement[] = [];
-      turns.forEach((t, i) => {
-        const b = bots[i];
-        youMs += t.ms;
-        botMs += b?.ms ?? 0;
-        const truth = b?.truth;
-        const youOk = !!truth && t.picks.product === truth.product && Number(t.picks.quantity) === truth.quantity && t.picks.when === truth.when;
-        const botOk = !!b && b.right.product && b.right.quantity && b.right.when;
-        if (youOk) you++;
-        if (botOk) bot++;
-        const tr = document.createElement('tr');
-        [`${i + 1}`, `${youOk ? '✓' : '✗'} ${secs(t.ms)}`, b ? `${botOk ? '✓' : '✗'} ${secs(b.ms)}` : 'no answer'].forEach((text, c) => {
-          const cell = document.createElement(c ? 'td' : 'th');
-          cell.textContent = text;
-          tr.append(cell);
-        });
-        rows.push(tr);
-        if (truth) {
-          const h = document.createElement('h3');
-          h.textContent = `Message ${i + 1}: ${truth.quantity} boxes of ${truth.product}, ${truth.when}`;
-          const p = document.createElement('p');
-          p.textContent = b!.bot.reading;
-          notes.push(h, p);
-        }
-      });
+      if (!b && turns.every((x) => !x.botMs) && turns.length === 3) return fail();
+      const truth = b?.truth;
+      t.youOk = !!truth && t.picks.product === truth.product && Number(t.picks.quantity) === truth.quantity && t.picks.when === truth.when;
+      t.botOk = !!b && b.right.product && b.right.quantity && b.right.when;
+      t.botMs = b?.ms ?? 0;
+      lane('You', 'sent', t.youOk ? '✓' : '✗');
+      lane('Bot', b ? 'sent' : 'work', b ? (t.botOk ? '✓' : '✗') : '');
+      $('laneYou').dataset.r = t.youOk ? 'ok' : 'bad';
+      $('laneBot').dataset.r = t.botOk ? 'ok' : 'bad';
+      sfx(t.youOk ? 'in' : 'out');
+      if (truth) {
+        $('vTruth').textContent = `${truth.quantity} × ${truth.product}, ${truth.when}`;
+        $('vBot').textContent = `The bot: ${b!.bot.quantity} × ${b!.bot.product}, ${short(b!.bot.when)} ${t.botOk ? '✓' : '✗'}`;
+        $('vYou').textContent = `You: ${t.picks.quantity} × ${t.picks.product}, ${short(t.picks.when)} ${t.youOk ? '✓' : '✗'}`;
+        $('vBot').dataset.r = t.botOk ? 'ok' : 'bad';
+        $('vYou').dataset.r = t.youOk ? 'ok' : 'bad';
+        $('vNote').textContent = b!.bot.reading;
+        say(t.youOk ? (t.ms < b!.ms ? 'Right, and faster than the bot.' : 'Right. The bot was quicker.') : 'Not quite. Here is what they wanted.');
+      } else {
+        $('vTruth').textContent = 'The bot gave no answer for this one.';
+        say('No result for this order.');
+      }
+      $('next').textContent = turns.length < 3 ? 'Next customer' : 'See the result';
+      $('next').hidden = false;
+      $('next').focus();
+    };
+    $('sendOrder').addEventListener('click', send);
+    $('next').addEventListener('click', () => {
+      delete $('laneYou').dataset.r;
+      delete $('laneBot').dataset.r;
+      turns.length < 3 ? next() : results();
+    });
+
+    const results = () => {
+      const you = turns.filter((t) => t.youOk).length;
+      const bot = turns.filter((t) => t.botOk).length;
+      const youMs = turns.reduce((a, t) => a + t.ms, 0);
+      const botMs = turns.reduce((a, t) => a + t.botMs, 0);
       const won = you > bot || (you === bot && youMs < botMs);
-      $('rKicker').textContent = won ? 'That does not happen often' : you === bot ? 'Level on answers, but it was faster' : 'It got more right';
+      const sq = (ok: boolean) => (ok ? '🟩' : '🟥');
+      const mine = turns.map((t) => sq(t.youOk)).join('');
+      const its = turns.map((t) => sq(t.botOk)).join('');
+      $('rKicker').textContent = won ? 'That does not happen often' : you === bot ? 'Level on orders, but it was faster' : 'It got more right';
       $('rOutcome').textContent = won ? 'You beat the bot' : 'The bot wins';
       $('rLine').textContent = `You: ${you} of 3 in ${secs(youMs)}. The bot: ${bot} of 3 in ${secs(botMs)}.`;
-      $('rRows').replaceChildren(...rows);
-      $('rNotes').replaceChildren(...notes);
-      shareText = `${won ? 'I beat the bot.' : 'The bot beat me.'} Reading 3 messy customer orders: me ${you}/3 in ${secs(youMs)}, the AI ${bot}/3 in ${secs(botMs)}. https://danprice.uk/games/beat-the-bot/`;
+      $('rSquares').textContent = `You ${mine}  Bot ${its}`;
+      shareText = `Beat the bot: ${won ? 'I won' : 'the AI won'}\nMe ${mine} ${secs(youMs)}\nAI ${its} ${secs(botMs)}\nhttps://danprice.uk/games/beat-the-bot/`;
+      const b = JSON.parse(localStorage.getItem(bestKey) ?? 'null');
+      if (you > 0 && (!b || you > b.right || (you === b.right && youMs < b.ms))) localStorage.setItem(bestKey, JSON.stringify({ right: you, ms: youMs }));
+      $('step').textContent = won ? 'You win' : 'Bot wins';
+      say(won ? 'You beat the bot.' : 'The bot wins this time.');
+      sfx(won ? 'win' : 'fail');
       show('done');
-      $('done').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
 
     const begin = async () => {
+      unlock();
       turns = [];
+      lane('Bot', 'idle');
+      lane('You', 'idle');
       try {
         messages = (await (await fetch(`${api}/game/round`)).json()).messages;
         if (!messages?.length) throw new Error();
       } catch {
         return fail();
       }
-      show('play');
       next();
-      $('play').scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     $('go').addEventListener('click', begin);
     $('again').addEventListener('click', begin);
+    $('retry').addEventListener('click', begin);
     $('share').addEventListener('click', async (e) => {
       await navigator.clipboard.writeText(shareText);
       const b = e.currentTarget as HTMLButtonElement;
       b.textContent = 'Copied';
       setTimeout(() => (b.textContent = 'Copy my result'), 1500);
+    });
+
+    const soundBtn = $('sound') as HTMLButtonElement;
+    const paintSound = () => {
+      soundBtn.setAttribute('aria-pressed', String(!isMuted()));
+      soundBtn.textContent = isMuted() ? 'Sound off' : 'Sound on';
+    };
+    paintSound();
+    soundBtn.addEventListener('click', () => {
+      setMuted(!isMuted());
+      paintSound();
+    });
+    root.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button') && e.target !== soundBtn) sfx('click');
     });
   </script>
 </Base>

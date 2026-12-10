@@ -34,6 +34,6 @@ export const games: Item[] = [
     name: 'Beat the bot',
     href: '/games/beat-the-bot/',
     tag: '60-second race',
-    summary: 'Three messy customer messages, you against a real AI model. Tap what each customer wants before the bot does.',
+    summary: 'Three messy customer messages, you against a real AI model. Pack each order before the bot does.',
   },
 ];
