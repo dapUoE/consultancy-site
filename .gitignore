@@ -23,3 +23,6 @@ pnpm-debug.log*
 # jetbrains setting folder
 .idea/
 art/door/out/
+
+# promotional drafts, not part of the site
+promo/
