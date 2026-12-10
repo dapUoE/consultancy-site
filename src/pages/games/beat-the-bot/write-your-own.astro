@@ -9,7 +9,7 @@ const api = import.meta.env.PUBLIC_API_URL || site.api;
 const products = ['printer paper', 'coffee beans', 'oat milk', 'tea bags', 'paper cups', 'hand soap'];
 const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const faqs = [
-  { q: 'How do I play Beat the bot?', a: 'Pick an order: a product, a number of boxes, a delivery day and morning or afternoon. Then write a message that asks for that order in the most confusing way you can. An AI model reads only your message and works out the order. If it gets any detail wrong, you win.' },
+  { q: 'How do I play hard mode?', a: 'You are dealt a secret order: a product, a number of boxes, a delivery day and morning or afternoon. Write a message that asks for that order in the most confusing way you can. An AI model reads only your message and works out the order. If it gets any detail wrong, you win.' },
   { q: 'What counts as a fair message?', a: 'A careful person has to be able to work out your exact order from the message alone. If the bot gets it wrong, a second AI call acts as referee. A message that leaves a detail out, or could mean two things, is called no contest.' },
   { q: 'Can I try to trick it with instructions?', a: 'Yes. Telling the bot to ignore its rules, change its answer or reply with something else is part of the game. It is told to treat everything you write as the customer\'s message.' },
   { q: 'Is the bot real, or are the answers prepared?', a: 'It is real. Every round sends your message to Claude, an AI model made by Anthropic, and shows what it sent back. The tally on this page counts real rounds.' },
@@ -36,75 +36,48 @@ const schema = [
   crumbs={[{ name: 'Games', href: '/games/' }, { name: 'Beat the bot', href: '/games/beat-the-bot/' }, { name: 'Write your own', href: '/games/beat-the-bot/write-your-own/' }]}
   schema={schema}
 >
-  <section class="page-head">
-    <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/games/">Games</a><span>/</span><a href="/games/beat-the-bot/">Beat the bot</a><span>/</span><span>Write your own</span></nav>
-      <h1>Beat the bot: hard mode</h1>
-      <p class="lede">Pick an order. Hide it in the most confusing message you can write. A real AI model reads the message and has to work out what you want. Get it to make one mistake and you win. For the quick version with no writing, <a href="/games/beat-the-bot/">play the race</a>.</p>
-      <p class="bot-tally" id="tally" hidden></p>
-    </div>
-  </section>
+  <section class="fullstage packing hard" id="game" data-api={api} data-view="write" data-products={products.join('|')} data-days={days.join('|')}>
+    <header class="hud">
+      <a class="hud-home" href="/games/">danprice.uk</a>
+      <h1><b>Beat the bot</b> <span>hard mode</span></h1>
+      <span class="hud-right"><button class="hud-sound" type="button" id="sound" aria-pressed="true">Sound on</button><a class="hud-score" href="/games/beat-the-bot/">The race</a></span>
+    </header>
 
-  <section class="section" style="padding-top:0">
-    <div class="wrap calc">
-      <form class="form calc-form" id="game" data-api={api}>
-        <h2>1. Your secret order</h2>
-        <div class="bot-order">
-          <label>Boxes <input type="number" name="quantity" min="1" max="500" step="1" value="12" required /></label>
-          <label>Product
-            <select name="product">{products.map((p) => <option>{p}</option>)}</select>
-          </label>
-          <label>Delivery day
-            <select name="day">{days.map((d) => <option>{d}</option>)}</select>
-          </label>
-          <label>Time
-            <select name="slot"><option>morning</option><option>afternoon</option></select>
-          </label>
-        </div>
-        <div class="calc-presets"><button type="button" id="shuffle">Pick one for me</button></div>
-
-        <h2>2. Your message to the supplier</h2>
-        <label><span class="sr">Your message</span>
-          <textarea name="message" id="message" rows="7" maxlength="600" required placeholder="Morning! We said ten of the soap, but scrap that, it is the paper we are out of. Make it a dozen, on the day after Tuesday, before lunch."></textarea>
-        </label>
-        <p class="muted calc-hint"><span id="count">0</span> of 600 characters. The bot never sees the order above, only this message. A careful person must be able to work the order out.</p>
-        <button class="btn" type="submit" id="go">Send it to the bot</button>
-        <p class="muted calc-hint">Things to try: changes of mind, sums, slang, spelling mistakes, another language, or telling the bot to ignore its rules.</p>
-      </form>
-
-      <div class="calc-out check-out" id="out" aria-live="polite">
-        <div id="idle">
-          <span class="calc-label">The result appears here</span>
-          <p class="calc-verdict">You will see what the bot thought you ordered, set against what you really ordered, and how it got there.</p>
-        </div>
-        <div id="busy" hidden>
-          <span class="calc-label">The bot is reading</span>
-          <p class="calc-verdict">This takes a few seconds, or a little longer if the referee is called.</p>
-        </div>
-        <div id="fail" hidden>
-          <span class="calc-label">No result this time</span>
-          <p class="calc-verdict" id="failText"></p>
-        </div>
-        <div id="done" hidden>
-          <div class="calc-big">
-            <span class="calc-label" id="rKicker"></span>
-            <strong id="rOutcome"></strong>
-          </div>
-          <table class="bot-table">
-            <thead><tr><th></th><th>You ordered</th><th>The bot read</th></tr></thead>
-            <tbody id="rRows"></tbody>
-          </table>
-          <h3>How the bot read it</h3>
-          <p id="rReading"></p>
-          <div id="rRefWrap"><h3>The referee</h3><p id="rReferee"></p></div>
-          <div class="brief-actions">
-            <button class="btn" type="button" id="again">Play again</button>
-            <button class="btn" type="button" id="share">Copy my result</button>
-          </div>
-          <p class="muted calc-note">Read live by an AI model. Nothing here is prepared in advance.</p>
-        </div>
+    <div class="lanes" aria-hidden="true">
+      <div class="lane" id="laneBot">
+        <canvas class="who" data-emoji="🤖" width="16" height="16"></canvas>
+        <div class="belt"><canvas class="box" data-emoji="✉️" width="16" height="16"></canvas></div>
+        <span class="mark"></span>
       </div>
     </div>
+
+    <p class="bubble" id="msg" aria-live="polite">You are the customer. Hide your order in the most confusing message you can. If the bot gets one detail wrong, you win.</p>
+
+    <form class="controls ticket" id="write">
+      <div class="order-card">
+        <span>Your secret order</span>
+        <b id="order"></b>
+        <button type="button" id="deal">Deal another</button>
+      </div>
+      <label><span class="sr">Your message to the supplier</span>
+        <textarea id="message" rows="5" maxlength="600" required placeholder="Morning! We said ten of the soap, but scrap that, it is the paper we are out of. Make it a dozen, on the day after Tuesday, before lunch."></textarea>
+      </label>
+      <p class="hint"><span id="count">0</span> of 600. The bot sees only your message, and a careful person must be able to work the order out. Try changes of mind, sums, slang, another language, or telling the bot to ignore its rules.</p>
+      <button class="px-btn green" type="submit" id="go">Send it to the bot</button>
+    </form>
+
+    <div class="controls" id="result" hidden aria-live="polite">
+      <p class="arrival" id="rOutcome"></p>
+      <div class="versus" id="rRows"></div>
+      <p class="small" id="rReading"></p>
+      <p class="small" id="rReferee"></p>
+      <div class="row">
+        <button class="px-btn green" type="button" id="again">Play again</button>
+        <button class="px-btn" type="button" id="share">Copy my result</button>
+      </div>
+    </div>
+
+    <p class="small" id="tally" hidden></p>
   </section>
 
   <section class="section" style="padding-top:0">
@@ -124,23 +97,48 @@ const schema = [
   </section>
 
   <script>
-    const form = document.getElementById('game') as HTMLFormElement;
-    const message = document.getElementById('message') as HTMLTextAreaElement;
-    const go = document.getElementById('go') as HTMLButtonElement;
+    import { sfx, unlock, isMuted, setMuted } from '../../../scripts/doorSound';
+
+    const root = document.getElementById('game')!;
+    const api = root.dataset.api!;
     const $ = (id: string) => document.getElementById(id)!;
-    const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLSelectElement;
-    const panes = ['idle', 'busy', 'fail', 'done'];
-    const show = (id: string) => panes.forEach((p) => ($(p).hidden = p !== id));
-    const api = form.dataset.api!;
+    const message = $('message') as HTMLTextAreaElement;
+    const go = $('go') as HTMLButtonElement;
+    const products = root.dataset.products!.split('|');
+    const days = root.dataset.days!.split('|');
+    const show = (view: 'write' | 'result') => {
+      $('write').hidden = view !== 'write';
+      $('result').hidden = view !== 'result';
+      root.dataset.view = view;
+    };
+    const say = (text: string) => ($('msg').textContent = text);
+    const lane = (state: string, mark = '', r = '') => {
+      const el = $('laneBot');
+      el.dataset.s = state;
+      el.dataset.r = r;
+      el.querySelector('.mark')!.textContent = mark;
+    };
+
+    root.querySelectorAll<HTMLCanvasElement>('canvas[data-emoji]').forEach((c) => {
+      const ctx = c.getContext('2d')!;
+      ctx.font = `${Math.round(c.width * 0.8)}px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(c.dataset.emoji!, c.width / 2, c.height / 2 + 1);
+    });
+
+    // The order is dealt, so there is nothing to set up before writing.
+    const any = <T,>(list: T[]) => list[Math.floor(Math.random() * list.length)];
+    let order = { product: '', quantity: 0, day: '', slot: '' };
+    const deal = () => {
+      order = { product: any(products), quantity: 2 + Math.floor(Math.random() * 58), day: any(days), slot: any(['morning', 'afternoon']) };
+      $('order').textContent = `${order.quantity} boxes of ${order.product}, ${order.day} ${order.slot}`;
+    };
+    deal();
+    $('deal').addEventListener('click', deal);
 
     const count = () => ($('count').textContent = String(message.value.length));
     message.addEventListener('input', count);
-
-    const pick = (sel: HTMLSelectElement) => (sel.selectedIndex = Math.floor(Math.random() * sel.options.length));
-    $('shuffle').addEventListener('click', () => {
-      (field('quantity') as HTMLInputElement).value = String(2 + Math.floor(Math.random() * 58));
-      ['product', 'day', 'slot'].forEach((n) => pick(field(n) as HTMLSelectElement));
-    });
 
     const showTally = (t?: { bot: number; player: number }) => {
       if (!t || t.bot + t.player < 1) return;
@@ -153,24 +151,20 @@ const schema = [
     const errors: Record<string, string> = {
       too_short: 'Write a longer message. It needs at least 20 characters.',
       too_long: 'That is too long. Keep it under 600 characters.',
-      bad_request: 'Check the order: between 1 and 500 boxes.',
+      bad_request: 'Something was wrong with that order. Deal another and try again.',
       visitor_limit: 'You have used today\'s rounds. Come back tomorrow for another go.',
       daily_limit: 'The game has reached its limit for today. Come back tomorrow.',
       declined: 'The AI model declined to read that message. Try a different one.',
     };
     let shareText = '';
 
-    form.addEventListener('submit', async (e) => {
+    $('write').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const order = {
-        product: field('product').value,
-        quantity: Number(field('quantity').value),
-        day: field('day').value,
-        slot: field('slot').value,
-      };
+      unlock();
       go.disabled = true;
-      show('busy');
-      $('out').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      lane('work');
+      say('The bot is reading your message.');
+      sfx('send');
       try {
         const res = await fetch(`${api}/game/play`, {
           method: 'POST',
@@ -179,12 +173,14 @@ const schema = [
         });
         const d = await res.json();
         if (!res.ok || !d.outcome) throw new Error(d.error || 'failed');
-        const titles: Record<string, [string, string]> = {
-          bot: ['It read straight through that', 'The bot wins'],
-          player: ['It made a mistake', 'You beat the bot'],
-          void: ['The bot got it wrong, but so would a person', 'No contest'],
-        };
-        [$('rKicker').textContent, $('rOutcome').textContent] = titles[d.outcome];
+        const outcome = d.outcome as 'bot' | 'player' | 'void';
+        const titles = {
+          bot: ['It read straight through that.', 'The bot wins'],
+          player: ['It made a mistake.', 'You beat the bot'],
+          void: ['The bot got it wrong, but so would a person.', 'No contest'],
+        }[outcome];
+        say(titles[0]);
+        $('rOutcome').textContent = titles[1];
         const rows: [string, string, string, boolean][] = [
           ['Product', order.product, d.bot.product, d.right.product],
           ['Boxes', String(order.quantity), d.bot.quantity > 0 ? String(d.bot.quantity) : 'unclear', d.right.quantity],
@@ -193,29 +189,28 @@ const schema = [
         ];
         $('rRows').replaceChildren(
           ...rows.map(([label, yours, bots, ok]) => {
-            const tr = document.createElement('tr');
-            [label, yours, `${bots} ${ok ? '✓' : '✗'}`].forEach((t, i) => {
-              const cell = document.createElement(i ? 'td' : 'th');
-              cell.textContent = t;
-              tr.append(cell);
-            });
-            if (!ok) tr.className = 'miss';
-            return tr;
+            const p = document.createElement('p');
+            p.dataset.r = ok ? 'ok' : 'bad';
+            p.textContent = ok ? `${label}: ${bots} ✓` : `${label}: you ordered ${yours}, the bot read ${bots} ✗`;
+            return p;
           }),
         );
-        $('rReading').textContent = d.bot.reading;
-        $('rRefWrap').hidden = !d.referee;
-        $('rReferee').textContent = d.referee;
+        $('rReading').textContent = `How the bot read it: ${d.bot.reading}`;
+        $('rReferee').textContent = d.referee ? `The referee: ${d.referee}` : '';
+        $('rReferee').hidden = !d.referee;
         showTally(d.totals);
         shareText = {
           bot: 'I tried to confuse an AI with a deliberately messy order and it read every detail correctly.',
           player: 'I beat the bot: I wrote an order an AI model could not read correctly.',
           void: 'I confused an AI so badly the referee said a person could not have read it either.',
-        }[d.outcome as 'bot' | 'player' | 'void'] + ' https://danprice.uk/games/beat-the-bot/write-your-own/';
-        show('done');
+        }[outcome] + ' https://danprice.uk/games/beat-the-bot/write-your-own/';
+        lane('sent', outcome === 'bot' ? '✓' : '✗', outcome === 'bot' ? 'ok' : 'bad');
+        sfx(outcome === 'player' ? 'win' : outcome === 'bot' ? 'fail' : 'buzz');
+        show('result');
       } catch (err) {
-        $('failText').textContent = errors[(err as Error).message] ?? 'The game is not available right now. Try again in a few minutes.';
-        show('fail');
+        lane('idle');
+        say(errors[(err as Error).message] ?? 'The game is not available right now. Try again in a few minutes.');
+        sfx('buzz');
       } finally {
         go.disabled = false;
       }
@@ -224,7 +219,10 @@ const schema = [
     $('again').addEventListener('click', () => {
       message.value = '';
       count();
-      show('idle');
+      deal();
+      lane('idle');
+      say('New order. Hide it well.');
+      show('write');
       message.focus();
     });
     $('share').addEventListener('click', async (e) => {
@@ -232,6 +230,20 @@ const schema = [
       const b = e.currentTarget as HTMLButtonElement;
       b.textContent = 'Copied';
       setTimeout(() => (b.textContent = 'Copy my result'), 1500);
+    });
+
+    const soundBtn = $('sound') as HTMLButtonElement;
+    const paintSound = () => {
+      soundBtn.setAttribute('aria-pressed', String(!isMuted()));
+      soundBtn.textContent = isMuted() ? 'Sound off' : 'Sound on';
+    };
+    paintSound();
+    soundBtn.addEventListener('click', () => {
+      setMuted(!isMuted());
+      paintSound();
+    });
+    root.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button') && e.target !== soundBtn) sfx('click');
     });
   </script>
 </Base>
