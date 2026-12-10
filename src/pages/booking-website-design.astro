@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Faq from '../components/Faq.astro';
+import { getWork } from '../data/work';
+import { cta } from '../data/site';
+import { faqSchema } from '../data/schema';
+const faqs = [
+  { q: 'Can you keep my current booking system?', a: 'Usually, yes. For Tinker Tailor I moved the existing booking system to the new site and redirected the old booking links.' },
+  { q: 'Can clients pay when they book?', a: "Yes. Online payment can be part of the booking step. Tinker Tailor's clients book and pay for sessions online." },
+  { q: 'Will bookings stop working while the site is being rebuilt?', a: 'No. The new site is built on a private link while the old one keeps running, and the booking system moves across when the new site is ready.' },
+  { q: 'Can I change prices and session types myself?', a: 'Yes. The site is built so that you can edit pages and booking details without a developer.' },
+];
+const related = ['tinker-tailor', 'morphose'].map(getWork);
+---
+<Base
+  title="Websites with Online Booking for Small Businesses"
+  description="Website design for small businesses that take bookings online. A site you can edit yourself, with booking and payment built in or moved across from your old site."
+  crumbs={[{ name: 'Websites', href: '/services/website-design/' }, { name: 'Online booking', href: '/booking-website-design/' }]}
+  schema={[faqSchema(faqs)]}
+>
+  <section class="page-head screen-head-dark">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/services/website-design/">Websites</a><span>/</span><span>Online booking</span></nav>
+      <h1>Websites with online booking for small businesses</h1>
+      <div class="head-foot"><p class="lede">If clients book and pay for your time online, the website and the booking system have to work as one. I design and build sites where they do, and move an existing booking system across without breaking it.</p>
+      <div class="hero-cta"><a class="btn" href={cta.href}>{cta.label}</a></div></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <h2>What this looked like for one client</h2>
+      <div class="prose">
+        <p>Tinker Tailor gives careers guidance to schools and families. Clients book and pay for sessions online. The old website no longer reflected the business, and the owner wanted to edit pages herself.</p>
+        <p>I redesigned the site on WordPress so that every page can be edited without a developer, used photography from the consultancy's own workshops in place of stock images, and moved the existing booking system onto the new site. The old booking links were redirected, so nothing a client had saved stopped working.</p>
+        <p><a class="arrow" href="/work/tinker-tailor/">Read the Tinker Tailor case study</a></p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <h2>What you get</h2>
+      <div class="prose">
+        <p><strong>Booking that fits the site.</strong> The booking pages look and read like the rest of your website, so clients are not sent somewhere that feels like a different business.</p>
+        <p><strong>Your existing system kept, if it works.</strong> If you already take bookings and payments, I move that system across. If you are starting fresh, I set one up.</p>
+        <p><strong>Nothing lost in the move.</strong> Old booking links and page addresses are redirected to the new ones.</p>
+        <p><strong>A site you can edit.</strong> Prices, session types and page wording are yours to change.</p>
+        <p><strong>Foundations for search.</strong> A clear page for each thing you offer, correct titles and fast loading, so Google can understand the site.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <h2>Who this suits</h2>
+      <div class="prose">
+        <p>Consultants, coaches, tutors, clinics, studios and any small business where the sale is an appointment or a session. See <a href="/services/website-design/">how a website project runs</a>.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><h2>Recent website work</h2><a class="arrow" href="/work/">All case studies</a></div>
+      <div class="cards">{related.map((w) => <WorkCard item={w} />)}</div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split"><h2>Questions</h2><Faq items={faqs} /></div>
+  </section>
+</Base>

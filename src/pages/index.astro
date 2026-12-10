@@ -11,16 +11,16 @@ import { faqSchema } from '../data/schema';
 import { tools, games } from '../data/tools';
 ---
 <Base
-  title="AI Consultant and Developer for Small Businesses | Dan Price"
-  description="London-based AI consultant and developer. I find where AI will save your business time, then build it: automations, AI tools, apps and websites."
+  title="Website Design and Development for Small Businesses | Dan Price"
+  description="London-based website designer and developer for small businesses. Fast, search-ready sites you can edit yourself, plus web apps, mobile apps and AI tools."
   schema={[faqSchema(generalFaqs)]}
   tone="blue"
 >
   <section class="hero">
     <div class="wrap hero-in">
-      <h1>AI consultant and software developer for small businesses.</h1>
+      <h1>Website design and development for small businesses.</h1>
       <div class="hero-foot">
-        <p class="lede">I find where AI will save your business real time or money, then I build the software that does it. Based in {site.city}, working across the UK.</p>
+        <p class="lede">I design and build websites that look right, load fast, are built to be found on Google and are yours to edit. When a business needs more, I build the apps and AI tools too. Based in {site.city}, working across the UK.</p>
         <div class="hero-cta">
           <a class="btn" href={cta.href}>{cta.label}</a>
           <a class="arrow" href="#work">See the work</a>
@@ -63,6 +63,31 @@ import { tools, games } from '../data/tools';
     </ul>
   </section>
 
+  <section class="screen about">
+    <div class="wrap about-grid">
+      <div class="portrait"><Image src={dan} alt="Dan Price" widths={[400, 800]} sizes="(max-width: 860px) 90vw, 40vw" /></div>
+      <div class="prose">
+        <h2>You work with the person who builds it.</h2>
+        <p>I am Dan Price. I have a first-class degree in Computer Science and Economics and an MSc in FinTech from the University of Exeter, and I have spent the last three years building AI products: a translation platform with more than 20,000 users, a networking app on the App Store and Google Play, and software that reads property brochures for brokers.</p>
+        <p>I also spent two years inside an M&A advisory firm, where I rebuilt the website among other things, so I know how a professional services business runs and what its site has to do.</p>
+        <p><a class="arrow" href="/about/">More about me</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen tinted">
+    <div class="wrap">
+      <div class="sec-head"><h2>How a project runs</h2></div>
+      <ol class="steps">
+        <li><h3>Free call</h3><p>Thirty minutes on your business and what you need. If I am not the right person, I will say so.</p></li>
+        <li><h3>Proposal</h3><p>I write up what to build, the timeline and the price before any work begins.</p></li>
+        <li><h3>Build</h3><p>Your site or software on a private link from early on, with your real content, so you can see it take shape.</p></li>
+        <li><h3>Launch</h3><p>Go live, show you how to update it, and keep improving it.</p></li>
+      </ol>
+      <p class="names"><span>Built for and with</span> Morphose Capital Partners, Tinker Tailor, Linktwos <span>and</span> MandateDeck.</p>
+    </div>
+  </section>
+
   <section class="screen try" id="try">
     <div class="wrap try-grid">
       <div>
@@ -77,31 +102,6 @@ import { tools, games } from '../data/tools';
           {games.map((g) => <li><a href={g.href}><span class="tag">{g.tag}</span><h3>{g.name}</h3><p>{g.summary}</p></a></li>)}
         </ul>
       </div>
-    </div>
-  </section>
-
-  <section class="screen about">
-    <div class="wrap about-grid">
-      <div class="portrait"><Image src={dan} alt="Dan Price" widths={[400, 800]} sizes="(max-width: 860px) 90vw, 40vw" /></div>
-      <div class="prose">
-        <h2>You work with the person who builds it.</h2>
-        <p>I am Dan Price. I have a first-class degree in Computer Science and Economics and an MSc in FinTech from the University of Exeter, and I have spent the last three years building AI products: a translation platform with more than 20,000 users, a networking app on the App Store and Google Play, and software that reads property brochures for brokers.</p>
-        <p>I also spent two years inside an M&A advisory firm, so I know how a professional services business runs and where the hours go.</p>
-        <p><a class="arrow" href="/about/">More about me</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="screen tinted">
-    <div class="wrap">
-      <div class="sec-head"><h2>How a project runs</h2></div>
-      <ol class="steps">
-        <li><h3>Free call</h3><p>Thirty minutes on what is slowing you down. If I am not the right person, I will say so.</p></li>
-        <li><h3>Audit or scope</h3><p>I look at the process or the product idea in detail and write up what to build, the cost and the risks.</p></li>
-        <li><h3>Build</h3><p>Working software on a private link from early on, tested on your real documents and data.</p></li>
-        <li><h3>Launch</h3><p>Go live, train your team, measure the result against the estimate, and keep improving it.</p></li>
-      </ol>
-      <p class="names"><span>Built for and with</span> Morphose Capital Partners, Tinker Tailor, Linktwos <span>and</span> MandateDeck.</p>
     </div>
   </section>
 

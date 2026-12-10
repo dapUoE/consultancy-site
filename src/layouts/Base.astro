@@ -47,7 +47,7 @@ const person = {
   '@type': 'Person',
   '@id': `${base}/#person`,
   name: site.person,
-  jobTitle: 'AI consultant and software developer',
+  jobTitle: 'Website designer and software developer',
   url: `${base}/about/`,
   sameAs: [site.linkedin],
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Exeter' },
@@ -137,6 +137,8 @@ const graph = { '@context': 'https://schema.org', '@graph': [org, person, websit
             <ul>
               {services.map((s) => <li><a href={`/services/${s.slug}/`}>{s.name}</a></li>)}
               <li><a class="all" href="/services/">All services</a></li>
+              <li><a href="/website-design-for-professional-services/">Websites for professional firms</a></li>
+              <li><a href="/booking-website-design/">Websites with online booking</a></li>
             </ul>
           </nav>
           <nav aria-label="Work">

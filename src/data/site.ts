@@ -3,7 +3,7 @@
 export const site = {
   name: 'Dan Price',
   legalName: 'Dan Price',
-  descriptor: 'AI and software consultancy',
+  descriptor: 'Websites, apps and AI',
   person: 'Dan Price',
   email: 'd4price@outlook.com',
   linkedin: 'https://www.linkedin.com/in/danielprice32',
@@ -18,7 +18,7 @@ export const site = {
   api: 'https://api.danprice.uk',
   callLength: '30-minute',
   description:
-    'Dan Price is a London-based AI consultant and software developer. AI audits, workflow automation, custom AI tools, web apps, mobile apps and websites for small and mid-sized UK businesses.',
+    'Dan Price is a London-based website designer and software developer. Websites, web apps, mobile apps, AI automation and AI audits for small and mid-sized UK businesses.',
 };
 
 export const cta = {
@@ -30,7 +30,6 @@ export const nav = [
   { label: 'Services', href: '/services/' },
   { label: 'Work', href: '/work/' },
   { label: 'Tools', href: '/tools/' },
-  { label: 'Games', href: '/games/' },
   { label: 'Guides', href: '/guides/' },
   { label: 'About', href: '/about/' },
 ];

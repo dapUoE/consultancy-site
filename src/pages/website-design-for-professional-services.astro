@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import WorkCard from '../components/WorkCard.astro';
+import Faq from '../components/Faq.astro';
+import { getWork } from '../data/work';
+import { cta } from '../data/site';
+import { faqSchema } from '../data/schema';
+const faqs = [
+  { q: 'What kinds of firm do you build websites for?', a: 'Advisory firms, consultancies and other businesses that sell expertise. Morphose Capital Partners, an M&A advisory firm, and Tinker Tailor, a careers guidance consultancy, are two examples.' },
+  { q: 'Can our team update the site ourselves?', a: 'Yes. I build an editing area, or use WordPress where that suits you, so that routine changes such as articles, team pages and sector pages do not need a developer.' },
+  { q: 'Will you write the content?', a: 'I structure the pages and edit the wording with you. The knowledge of your clients and sectors comes from your team, and I turn it into pages that read clearly.' },
+  { q: 'Do you work with firms outside London?', a: 'Yes. I am based in London and work with firms across the UK, mostly remotely, and can meet in person where it helps.' },
+];
+const related = ['morphose', 'tinker-tailor'].map(getWork);
+---
+<Base
+  title="Website Design for Advisory and Professional Services Firms"
+  description="Websites for advisory firms, consultancies and other professional services businesses. Designed and built by one person who has worked inside an M&A advisory firm."
+  crumbs={[{ name: 'Websites', href: '/services/website-design/' }, { name: 'Professional services', href: '/website-design-for-professional-services/' }]}
+  schema={[faqSchema(faqs)]}
+>
+  <section class="page-head screen-head-dark">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/services/website-design/">Websites</a><span>/</span><span>Professional services</span></nav>
+      <h1>Website design for advisory and professional services firms</h1>
+      <div class="head-foot"><p class="lede">A website for a firm that sells expertise has one job: to make the right client trust you enough to get in touch. I design and build sites that do that, and that your own team can keep up to date.</p>
+      <div class="hero-cta"><a class="btn" href={cta.href}>{cta.label}</a></div></div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <h2>Why I know this kind of firm</h2>
+      <div class="prose">
+        <p>I spent two years working inside Morphose Capital Partners, a London firm that advises on M&A and fundraising. I rebuilt its website while I was there, so I have seen from the inside who visits an advisory firm's site and what they look for before they call.</p>
+        <p>That matters because a professional services site is read differently from a shop. A visitor is checking that you are credible, that you understand their sector and that there are real people behind the name. The design, the wording and the structure all have to serve that.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <h2>What you get</h2>
+      <div class="prose">
+        <p><strong>A design made for your firm.</strong> No template shared with a thousand others, and your own photography where possible.</p>
+        <p><strong>Pages your team can publish themselves.</strong> The Morphose site has an admin area where the team adds articles and sector pages without a developer.</p>
+        <p><strong>Foundations for search.</strong> A clear page for each service and sector, correct titles, a sitemap that matches the live pages, and fast loading. I do not promise rankings. I build what Google needs in order to understand the site.</p>
+        <p><strong>Lower running costs where possible.</strong> The Morphose rebuild saves that firm £3,000 a year.</p>
+        <p><strong>A careful move from the old site.</strong> Old addresses are redirected so that links and saved pages keep working.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split">
+      <h2>More than a website, if you need it</h2>
+      <div class="prose">
+        <p>Because I also build software, the site can do more than describe the firm. For Morphose I automated internal reporting and built a tool that lets directors produce house-style proposals. See <a href="/services/website-design/">how a website project runs</a>, or the <a href="/industries/advisory-firms/">other work I do for advisory firms</a>.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap">
+      <div class="sec-head"><h2>Sites I have built for firms like yours</h2><a class="arrow" href="/work/">All case studies</a></div>
+      <div class="cards">{related.map((w) => <WorkCard item={w} />)}</div>
+    </div>
+  </section>
+  <section class="section">
+    <div class="wrap split"><h2>Questions</h2><Faq items={faqs} /></div>
+  </section>
+</Base>
